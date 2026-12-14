@@ -55,6 +55,7 @@ Notes are grouped by topic. Each topic is a folder, with one subfolder per day.
 
 - [Day 47 - Docker Intro: Bare Metal → VMs → Containers, Images, Containers & Dockerfile (FROM, RUN, CMD)](docker/day-47-docker-intro-images-containers-dockerfile/README.md)
 - [Day 48 - Dockerfile Instructions (EXPOSE, ENV, COPY, ADD, ENTRYPOINT, USER, WORKDIR, ARG, ONBUILD) & RoboShop MongoDB + Catalogue on a Docker Network](docker/day-48-dockerfile-instructions-roboshop-containers/README.md)
+- [Day 49 - Dockerfile Recap & LABEL, Docker Networks (bridge, host, overlay), Volumes & Docker Compose](docker/day-49-docker-networks-compose-volumes/README.md)
 
 ## Projects
 

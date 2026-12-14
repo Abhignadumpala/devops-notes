@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker>
+  </defs>
+  <rect width="960" height="430" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Docker network types: bridge vs host</text>
+
+  <!-- bridge -->
+  <rect x="30" y="60" width="430" height="320" rx="10" fill="#f1f3f4" stroke="#5f6368" stroke-width="2"/>
+  <text x="245" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">bridge (default) / user-defined bridge</text>
+  <text x="245" y="110" text-anchor="middle" font-size="13" fill="#3c4043">EC2 server · eth0 = 10.0.1.25</text>
+  <rect x="55" y="126" width="380" height="150" rx="8" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="245" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">virtual network docker0 · 172.17.0.0/16</text>
+  <rect x="75" y="162" width="160" height="60" rx="6" fill="#ffffff" stroke="#1a73e8"/>
+  <text x="155" y="187" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">nginx</text>
+  <text x="155" y="207" text-anchor="middle" font-size="12" fill="#3c4043">172.17.0.2 : 80</text>
+  <rect x="255" y="162" width="160" height="60" rx="6" fill="#ffffff" stroke="#1a73e8"/>
+  <text x="335" y="187" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">catalogue</text>
+  <text x="335" y="207" text-anchor="middle" font-size="12" fill="#3c4043">172.17.0.3 : 8080</text>
+  <text x="245" y="256" text-anchor="middle" font-size="12" fill="#3c4043">own IPs · own ports · reach from outside only with -p</text>
+  <rect x="95" y="296" width="300" height="34" rx="6" fill="#fef7e0" stroke="#f9ab00"/>
+  <text x="245" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#202124">-p 8081:80  → server:8081 → nginx:80</text>
+  <text x="245" y="360" text-anchor="middle" font-size="13" font-weight="700" fill="#0d652d">✅ isolated · used almost always</text>
+
+  <!-- host -->
+  <rect x="500" y="60" width="430" height="320" rx="10" fill="#f1f3f4" stroke="#5f6368" stroke-width="2"/>
+  <text x="715" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#b06000">host</text>
+  <text x="715" y="110" text-anchor="middle" font-size="13" fill="#3c4043">EC2 server · eth0 = 10.0.1.25</text>
+  <rect x="525" y="126" width="380" height="150" rx="8" fill="#fef7e0" stroke="#f9ab00"/>
+  <text x="715" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#b06000">no separate network: the server's own network</text>
+  <rect x="635" y="162" width="160" height="60" rx="6" fill="#ffffff" stroke="#f9ab00"/>
+  <text x="715" y="187" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">nginx</text>
+  <text x="715" y="207" text-anchor="middle" font-size="12" fill="#3c4043">10.0.1.25 : 80</text>
+  <text x="715" y="256" text-anchor="middle" font-size="12" fill="#3c4043">same IP as the server · uses server port 80 directly</text>
+  <rect x="590" y="296" width="250" height="34" rx="6" fill="#ffffff" stroke="#5f6368"/>
+  <text x="715" y="318" text-anchor="middle" font-family="Consolas, monospace" font-size="13" fill="#202124">no -p needed (it's ignored)</text>
+  <text x="715" y="360" text-anchor="middle" font-size="13" font-weight="700" fill="#a50e0e">⚠ no isolation · port clashes with the server</text>
+
+  <text x="480" y="410" text-anchor="middle" font-size="13" fill="#3c4043">3rd type, overlay: one network across many servers (Docker Swarm), so containers on different hosts can talk</text>
+</svg>

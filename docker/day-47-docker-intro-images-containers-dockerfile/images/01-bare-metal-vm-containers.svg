@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="520" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">How we run apps: bare metal → virtual machines → containers</text>
+
+  <!-- column titles -->
+  <g font-size="16" font-weight="700" text-anchor="middle">
+    <text x="165" y="76" fill="#a50e0e">1. Bare metal (legacy)</text>
+    <text x="480" y="76" fill="#174ea6">2. Virtualisation (~2010)</text>
+    <text x="795" y="76" fill="#0d652d">3. Containers (~2015)</text>
+  </g>
+
+  <!-- 1 bare metal -->
+  <rect x="40" y="96" width="250" height="210" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="2"/>
+  <text x="165" y="190" text-anchor="middle" font-size="15" font-weight="700" fill="#202124">ONE big app (monolith)</text>
+  <text x="165" y="212" text-anchor="middle" font-size="13" fill="#3c4043">frontend + backend together</text>
+  <text x="165" y="232" text-anchor="middle" font-size="13" fill="#3c4043">one language (Java: Servlets, JSP)</text>
+  <rect x="40" y="316" width="250" height="40" rx="8" fill="#f1f3f4" stroke="#5f6368"/>
+  <text x="165" y="341" text-anchor="middle" font-size="14" fill="#202124">OS</text>
+  <rect x="40" y="366" width="250" height="40" rx="8" fill="#dadce0" stroke="#5f6368"/>
+  <text x="165" y="391" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">Physical server</text>
+
+  <!-- 2 VMs -->
+  <rect x="355" y="96" width="120" height="110" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="415" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">frontend</text>
+  <text x="415" y="160" text-anchor="middle" font-size="12" fill="#3c4043">(Angular)</text>
+  <rect x="485" y="96" width="120" height="110" rx="8" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="545" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">backend</text>
+  <text x="545" y="160" text-anchor="middle" font-size="12" fill="#3c4043">(API)</text>
+  <rect x="355" y="216" width="120" height="90" rx="8" fill="#ffffff" stroke="#1a73e8"/>
+  <text x="415" y="245" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">VM 1</text>
+  <text x="415" y="265" text-anchor="middle" font-size="12" fill="#3c4043">Guest OS</text>
+  <text x="415" y="283" text-anchor="middle" font-size="12" fill="#3c4043">own RAM/CPU/disk</text>
+  <rect x="485" y="216" width="120" height="90" rx="8" fill="#ffffff" stroke="#1a73e8"/>
+  <text x="545" y="245" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">VM 2</text>
+  <text x="545" y="265" text-anchor="middle" font-size="12" fill="#3c4043">Guest OS</text>
+  <text x="545" y="283" text-anchor="middle" font-size="12" fill="#3c4043">own RAM/CPU/disk</text>
+  <rect x="355" y="316" width="250" height="40" rx="8" fill="#f1f3f4" stroke="#5f6368"/>
+  <text x="480" y="341" text-anchor="middle" font-size="14" fill="#202124">Hypervisor (on host OS)</text>
+  <rect x="355" y="366" width="250" height="40" rx="8" fill="#dadce0" stroke="#5f6368"/>
+  <text x="480" y="391" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">Physical server</text>
+
+  <!-- 3 containers -->
+  <g font-size="12" font-weight="700" fill="#202124" text-anchor="middle">
+    <rect x="670" y="96" width="78" height="46" rx="6" fill="#e6f4ea" stroke="#188038"/><text x="709" y="124">catalogue</text>
+    <rect x="756" y="96" width="78" height="46" rx="6" fill="#e6f4ea" stroke="#188038"/><text x="795" y="124">cart</text>
+    <rect x="842" y="96" width="78" height="46" rx="6" fill="#e6f4ea" stroke="#188038"/><text x="881" y="124">user</text>
+    <rect x="670" y="150" width="78" height="46" rx="6" fill="#e6f4ea" stroke="#188038"/><text x="709" y="178">shipping</text>
+    <rect x="756" y="150" width="78" height="46" rx="6" fill="#e6f4ea" stroke="#188038"/><text x="795" y="178">payment</text>
+    <rect x="842" y="150" width="78" height="46" rx="6" fill="#e6f4ea" stroke="#188038"/><text x="881" y="178">ratings</text>
+  </g>
+  <rect x="670" y="206" width="250" height="40" rx="8" fill="#ffffff" stroke="#188038"/>
+  <text x="795" y="231" text-anchor="middle" font-size="14" fill="#202124">Docker (container engine)</text>
+  <rect x="670" y="256" width="250" height="50" rx="8" fill="#ffffff" stroke="#1a73e8"/>
+  <text x="795" y="278" text-anchor="middle" font-size="13" font-weight="700" fill="#174ea6">VM (e.g. EC2)</text>
+  <text x="795" y="296" text-anchor="middle" font-size="12" fill="#3c4043">one OS kernel, shared by all containers</text>
+  <rect x="670" y="316" width="250" height="40" rx="8" fill="#f1f3f4" stroke="#5f6368"/>
+  <text x="795" y="341" text-anchor="middle" font-size="14" fill="#202124">Hypervisor</text>
+  <rect x="670" y="366" width="250" height="40" rx="8" fill="#dadce0" stroke="#5f6368"/>
+  <text x="795" y="391" text-anchor="middle" font-size="14" font-weight="700" fill="#202124">Physical server</text>
+
+  <!-- footer facts -->
+  <g font-size="13" text-anchor="middle" fill="#3c4043">
+    <text x="165" y="440"><tspan font-weight="700">Get a server:</tspan> ~30 days</text>
+    <text x="165" y="462"><tspan font-weight="700">Boot:</tspan> minutes</text>
+    <text x="165" y="484">1 app, 1 language</text>
+    <text x="480" y="440"><tspan font-weight="700">Get a VM:</tspan> ~1 day (minutes on cloud)</text>
+    <text x="480" y="462"><tspan font-weight="700">Boot:</tspan> minutes</text>
+    <text x="480" y="484">frontend + backend split, joined by API</text>
+    <text x="795" y="440"><tspan font-weight="700">Start a container:</tspan> seconds</text>
+    <text x="795" y="462"><tspan font-weight="700">Size:</tspan> MBs, not GBs</text>
+    <text x="795" y="484">each service, any language, joined by API</text>
+  </g>
+</svg>

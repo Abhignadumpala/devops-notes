@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker>
+  </defs>
+  <rect width="960" height="360" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">RUN works at build time · CMD works at start time</text>
+
+  <!-- build time -->
+  <rect x="30" y="64" width="430" height="230" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+  <text x="245" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#b06000">BUILD TIME: docker build</text>
+  <g font-family="Consolas, monospace" font-size="14" fill="#202124">
+    <rect x="50" y="108" width="390" height="34" rx="6" fill="#ffffff" stroke="#f9ab00"/>
+    <text x="64" y="130">FROM almalinux:9     → base OS</text>
+    <rect x="50" y="150" width="390" height="34" rx="6" fill="#ffffff" stroke="#f9ab00"/>
+    <text x="64" y="172">RUN dnf install nginx → runs NOW</text>
+    <rect x="50" y="192" width="390" height="34" rx="6" fill="#ffffff" stroke="#f9ab00"/>
+    <text x="64" y="214">RUN … (many allowed)  → runs NOW</text>
+    <rect x="50" y="234" width="390" height="34" rx="6" fill="#ffffff" stroke="#dadce0" stroke-dasharray="5 4"/>
+    <text x="64" y="256" fill="#5f6368">CMD [...]   → only SAVED, not run</text>
+  </g>
+
+  <!-- start time -->
+  <rect x="540" y="64" width="390" height="230" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="735" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#0d652d">START TIME: docker run</text>
+  <rect x="560" y="118" width="350" height="60" rx="6" fill="#ffffff" stroke="#188038"/>
+  <text x="735" y="143" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#202124">CMD ["nginx","-g","daemon off;"]</text>
+  <text x="735" y="166" text-anchor="middle" font-size="13" fill="#3c4043">runs NOW, as the container's main process</text>
+  <text x="735" y="214" text-anchor="middle" font-size="13" fill="#3c4043">only ONE CMD counts</text>
+  <text x="735" y="234" text-anchor="middle" font-size="13" fill="#3c4043">(if you write many, the last one wins)</text>
+  <text x="735" y="262" text-anchor="middle" font-size="13" fill="#3c4043">process stops → container stops</text>
+
+  <g stroke="#3c4043" stroke-width="2" fill="none">
+    <line x1="462" y1="180" x2="536" y2="180" marker-end="url(#a)"/>
+  </g>
+  <text x="499" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#174ea6">image</text>
+
+  <text x="480" y="330" text-anchor="middle" font-size="14" fill="#3c4043">Think: RUN = cooking the meal (done once in the kitchen) · CMD = serving it (each time a guest orders)</text>
+</svg>

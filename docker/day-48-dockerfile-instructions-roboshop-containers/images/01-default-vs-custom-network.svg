@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker>
+  </defs>
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Container names as DNS: default bridge ❌ vs our own network ✅</text>
+
+  <!-- default -->
+  <rect x="30" y="64" width="430" height="300" rx="10" fill="#fce8e6" stroke="#d93025" stroke-width="2"/>
+  <text x="245" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#a50e0e">Default network: bridge (172.17.0.0/16)</text>
+  <text x="245" y="114" text-anchor="middle" font-size="13" fill="#3c4043">gateway 172.17.0.1</text>
+  <rect x="55" y="140" width="170" height="70" rx="8" fill="#ffffff" stroke="#d93025"/>
+  <text x="140" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#202124">catalogue</text>
+  <text x="140" y="190" text-anchor="middle" font-size="13" fill="#3c4043">172.17.0.5</text>
+  <rect x="265" y="140" width="170" height="70" rx="8" fill="#ffffff" stroke="#d93025"/>
+  <text x="350" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#202124">mongodb</text>
+  <text x="350" y="190" text-anchor="middle" font-size="13" fill="#3c4043">172.17.0.4</text>
+  <line x1="227" y1="175" x2="261" y2="175" stroke="#d93025" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text x="245" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#202124">mongodb://mongodb:27017</text>
+  <text x="245" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#a50e0e">❌ "mongodb" not found (no DNS)</text>
+  <text x="245" y="306" text-anchor="middle" font-size="13" fill="#3c4043">Only IPs work, and IPs change</text>
+  <text x="245" y="326" text-anchor="middle" font-size="13" fill="#3c4043">every time a container is recreated</text>
+
+  <!-- custom -->
+  <rect x="500" y="64" width="430" height="300" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="715" y="92" text-anchor="middle" font-size="16" font-weight="700" fill="#0d652d">Our network: roboshop (172.18.0.0/16)</text>
+  <text x="715" y="114" text-anchor="middle" font-size="13" fill="#3c4043">gateway 172.18.0.1 · built-in DNS</text>
+  <rect x="525" y="140" width="170" height="70" rx="8" fill="#ffffff" stroke="#188038"/>
+  <text x="610" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#202124">catalogue</text>
+  <text x="610" y="190" text-anchor="middle" font-size="13" fill="#3c4043">172.18.0.3</text>
+  <rect x="735" y="140" width="170" height="70" rx="8" fill="#ffffff" stroke="#188038"/>
+  <text x="820" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#202124">mongodb</text>
+  <text x="820" y="190" text-anchor="middle" font-size="13" fill="#3c4043">172.18.0.2</text>
+  <line x1="697" y1="175" x2="731" y2="175" stroke="#188038" stroke-width="2" marker-end="url(#a)"/>
+  <text x="715" y="250" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#202124">mongodb://mongodb:27017</text>
+  <text x="715" y="276" text-anchor="middle" font-size="14" font-weight="700" fill="#0d652d">✅ "mongodb" → 172.18.0.2</text>
+  <text x="715" y="306" text-anchor="middle" font-size="13" fill="#3c4043">The container name is its DNS name,</text>
+  <text x="715" y="326" text-anchor="middle" font-size="13" fill="#3c4043">so the IP can change and nothing breaks</text>
+
+  <text x="480" y="398" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#202124">docker network create roboshop  →  docker run --network roboshop --name mongodb ...</text>
+</svg>

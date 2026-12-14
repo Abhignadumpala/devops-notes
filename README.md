@@ -35,6 +35,13 @@ Each day has an **interview-questions/** folder for quick revision.
 - [Day 27 - Dynamic Inventory Recap](day-27-dynamic-inventory-recap/README.md)
 - [Day 28 - Ansible vs Terraform & Terraform Intro](day-28-ansible-vs-terraform-terraform-intro/README.md)
 
+### Docker
+
+All Docker notes are in the [docker/](docker/README.md) folder, one folder per day.
+
+- [Day 47 - Docker Intro: Bare Metal → VMs → Containers, Images, Containers & Dockerfile (FROM, RUN, CMD)](docker/day-47-docker-intro-images-containers-dockerfile/README.md)
+- [Day 48 - Dockerfile Instructions (EXPOSE, ENV, COPY, ADD, ENTRYPOINT, USER, WORKDIR, ARG, ONBUILD) & RoboShop MongoDB + Catalogue on a Docker Network](docker/day-48-dockerfile-instructions-roboshop-containers/README.md)
+
 ## Projects
 
 - [Ansible Lab - control node + 2 managed nodes on AWS, SSH keys & ansible.cfg, step by step from an empty account](ansible-lab-control-node-managed-nodes/README.md)

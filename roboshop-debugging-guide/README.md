@@ -1,6 +1,6 @@
 # RoboShop Debugging Guide: Which Error → What to Check
 
-[← Back to all notes](../README.md) · [Day 16 notes](../day-16-roboshop-shell-scripts/README.md) · [Problems I hit](../day-16-roboshop-shell-scripts/troubleshooting.md)
+[← Back to all notes](../README.md) · [Day 16 notes](../shell-scripting/day-16-roboshop-shell-scripts/README.md) · [Problems I hit](../shell-scripting/day-16-roboshop-shell-scripts/troubleshooting.md)
 
 **Contents:** [1. Request path](#1-the-request-path-who-calls-whom) · [2. Read the error](#2-read-the-error-first-what-it-means--where-to-look) · [3. 6-step checklist](#3-the-6-step-checklist-same-order-every-time) · [4. Configs & restarts](#4-config-files-where-they-are-and-what-to-restart) · [5. 502 example](#5-worked-example-messageservice-not-reachable-502-bad-gateway-from-nginx) · [6. Logs](#6-logs-where-to-find-the-exact-reason) · [7. Health checks](#7-health-check-per-server-copy-paste) · [8. Real errors from class](#8-real-errors-from-class-screenshot--fix) · [Interview](#interview-one-liners)
 

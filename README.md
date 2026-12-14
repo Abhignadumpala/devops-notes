@@ -3,41 +3,55 @@ day to day devops notes of my learning
 
 ## Notes
 
-Each day has an **interview-questions/** folder for quick revision.
+Notes are grouped by topic. Each topic is a folder, with one subfolder per day.
 
+### [DevOps Basics](devops-basics/README.md)
 
-- [Day 1 - SDLC, Waterfall, Agile & Why DevOps](day-01-sdlc-agile-devops/README.md)
-- [Day 2 - Cloud, AWS & Linux Introduction](day-02-cloud-aws-linux-intro/README.md)
-- [Day 3 - Linux Basics & Commands](day-03-linux-basics/README.md)
-- [Day 4 - Vim, User Management, Permissions & Sudo](day-04-vim-users-permissions/README.md)
-- [Day 5 - Key-Based Auth, Offboarding, Packages, Services, Network & Processes](day-05-users-packages-services-processes/README.md)
-- [Day 6 - 3-Tier Architecture & Databases](day-06-3-tier-architecture-databases/README.md)
-- [Day 7 - Expense Project: Database, Backend & Frontend](day-07-3tier-nodejs-expense-app/README.md)
-- [Day 8 - Nginx, Reverse Proxy, REST API, API Testing & HTTP Status Codes](day-08-nginx-proxy-api-status-codes/README.md)
-- [Day 9 - DNS: Domains, Registrars & Route 53](day-09-dns-domains/README.md)
-- [Day 10 - Databases: SQL, NoSQL, Caching & Message Queues](day-10-databases-sql-nosql-cache-queues/README.md)
-- [Day 11 - Backend Deployment: Node.js vs Java vs Python vs Go](day-11-backend-deployment-languages/README.md)
-- [Day 12 - Nginx: Reverse Proxy for a Multi-Service Backend](day-12-nginx-multi-service-reverse-proxy/README.md)
-- [Day 13 - Disk Management, Inodes & the Linux Directory Layout](day-13-disk-management-inodes-linux-layout/README.md)
-- [Day 14 - Shell Scripting and Version Control Basics](day-14-shell-scripting-git-basics/README.md)
-- [Day 15 - Shell Loops, Error Handling & AWS CLI](day-15-shell-loops-error-handling-aws-cli/README.md)
-- [Day 16 - RoboShop with Shell Scripts](day-16-roboshop-shell-scripts/README.md)
-- [Day 17 - RoboShop v2: Shared Code in common.sh](day-17-roboshop-v2-common-functions/README.md)
-- [Day 18 - Shell Script: Log Cleanup, Backup, Crontab & Disk Usage Alert](day-18-shell-script-delete-old-logs/README.md)
-- [Day 19 - Shell Script Disadvantages & Ansible Introduction](day-19-shell-disadvantages-ansible-intro/README.md)
-- [Day 20 - Ansible Basics: How Ansible Works, Modules, Inventory, Playbooks & Variables](day-20-ansible-data-formats-yaml/README.md)
-- [Day 21 - Ansible Facts, Config Order, Data Types, Conditions, Loops, Filters & Error Handling](day-21-ansible-facts-conditions-loops-filters/README.md)
-- [Day 22 - Ansible vs Shell Script, command vs shell, and Creating EC2 + Route 53 Records with Ansible](day-22-ansible-shell-vs-ansible-aws-ec2-route53/README.md)
-- [Day 23 - Ansible AWS Access, unarchive remote_src, App Deployment Steps & Managing Java Versions](day-23-ansible-aws-access-remote-src-deployment-java/README.md)
-- [Day 24 - Background Jobs (nohup), Ansible Tags, Python venv & Ansible Roles](day-24-nohup-tags-venv-ansible-roles/README.md)
-- [Day 25 - Ansible Vault & Handlers: Encrypting RoboShop V2 Secrets](day-25-ansible-vault-roboshop-v2/README.md)
-- [Day 26 - Roles Recap, AWS Secrets Manager, include_role vs import_role, Dynamic Inventory & Parallelism (forks, serial)](day-26-secrets-manager-include-import-dynamic-inventory-parallelism/README.md)
-- [Day 27 - Dynamic Inventory Recap](day-27-dynamic-inventory-recap/README.md)
-- [Day 28 - Ansible vs Terraform & Terraform Intro](day-28-ansible-vs-terraform-terraform-intro/README.md)
+- [Day 1 - SDLC, Waterfall, Agile & Why DevOps](devops-basics/day-01-sdlc-agile-devops/README.md)
 
-### Docker
+### [Linux](linux/README.md)
 
-All Docker notes are in the [docker/](docker/README.md) folder, one folder per day.
+- [Day 2 - Cloud, AWS & Linux Introduction](linux/day-02-cloud-aws-linux-intro/README.md)
+- [Day 3 - Linux Basics & Commands](linux/day-03-linux-basics/README.md)
+- [Day 4 - Vim, User Management, Permissions & Sudo](linux/day-04-vim-users-permissions/README.md)
+- [Day 5 - Key-Based Auth, Offboarding, Packages, Services, Network & Processes](linux/day-05-users-packages-services-processes/README.md)
+- [Day 13 - Disk Management, Inodes & the Linux Directory Layout](linux/day-13-disk-management-inodes-linux-layout/README.md)
+
+### [Web Architecture: 3-Tier Apps, Nginx, DNS & Databases](web-architecture/README.md)
+
+- [Day 6 - 3-Tier Architecture & Databases](web-architecture/day-06-3-tier-architecture-databases/README.md)
+- [Day 7 - Expense Project: Database, Backend & Frontend](web-architecture/day-07-3tier-nodejs-expense-app/README.md)
+- [Day 8 - Nginx, Reverse Proxy, REST API, API Testing & HTTP Status Codes](web-architecture/day-08-nginx-proxy-api-status-codes/README.md)
+- [Day 9 - DNS: Domains, Registrars & Route 53](web-architecture/day-09-dns-domains/README.md)
+- [Day 10 - Databases: SQL, NoSQL, Caching & Message Queues](web-architecture/day-10-databases-sql-nosql-cache-queues/README.md)
+- [Day 11 - Backend Deployment: Node.js vs Java vs Python vs Go](web-architecture/day-11-backend-deployment-languages/README.md)
+- [Day 12 - Nginx: Reverse Proxy for a Multi-Service Backend](web-architecture/day-12-nginx-multi-service-reverse-proxy/README.md)
+
+### [Shell Scripting](shell-scripting/README.md)
+
+- [Day 14 - Shell Scripting and Version Control Basics](shell-scripting/day-14-shell-scripting-git-basics/README.md)
+- [Day 15 - Shell Loops, Error Handling & AWS CLI](shell-scripting/day-15-shell-loops-error-handling-aws-cli/README.md)
+- [Day 16 - RoboShop with Shell Scripts](shell-scripting/day-16-roboshop-shell-scripts/README.md)
+- [Day 17 - RoboShop v2: Shared Code in common.sh](shell-scripting/day-17-roboshop-v2-common-functions/README.md)
+- [Day 18 - Shell Script: Log Cleanup, Backup, Crontab & Disk Usage Alert](shell-scripting/day-18-shell-script-delete-old-logs/README.md)
+
+### [Ansible](ansible/README.md)
+
+- [Day 19 - Shell Script Disadvantages & Ansible Introduction](ansible/day-19-shell-disadvantages-ansible-intro/README.md)
+- [Day 20 - Ansible Basics: How Ansible Works, Modules, Inventory, Playbooks & Variables](ansible/day-20-ansible-data-formats-yaml/README.md)
+- [Day 21 - Ansible Facts, Config Order, Data Types, Conditions, Loops, Filters & Error Handling](ansible/day-21-ansible-facts-conditions-loops-filters/README.md)
+- [Day 22 - Ansible vs Shell Script, command vs shell, and Creating EC2 + Route 53 Records with Ansible](ansible/day-22-ansible-shell-vs-ansible-aws-ec2-route53/README.md)
+- [Day 23 - Ansible AWS Access, unarchive remote_src, App Deployment Steps & Managing Java Versions](ansible/day-23-ansible-aws-access-remote-src-deployment-java/README.md)
+- [Day 24 - Background Jobs (nohup), Ansible Tags, Python venv & Ansible Roles](ansible/day-24-nohup-tags-venv-ansible-roles/README.md)
+- [Day 25 - Ansible Vault & Handlers: Encrypting RoboShop V2 Secrets](ansible/day-25-ansible-vault-roboshop-v2/README.md)
+- [Day 26 - Roles Recap, AWS Secrets Manager, include_role vs import_role, Dynamic Inventory & Parallelism (forks, serial)](ansible/day-26-secrets-manager-include-import-dynamic-inventory-parallelism/README.md)
+- [Day 27 - Dynamic Inventory Recap](ansible/day-27-dynamic-inventory-recap/README.md)
+
+### [Terraform](terraform/README.md)
+
+- [Day 28 - Ansible vs Terraform & Terraform Intro](terraform/day-28-ansible-vs-terraform-terraform-intro/README.md)
+
+### [Docker](docker/README.md)
 
 - [Day 47 - Docker Intro: Bare Metal → VMs → Containers, Images, Containers & Dockerfile (FROM, RUN, CMD)](docker/day-47-docker-intro-images-containers-dockerfile/README.md)
 - [Day 48 - Dockerfile Instructions (EXPOSE, ENV, COPY, ADD, ENTRYPOINT, USER, WORKDIR, ARG, ONBUILD) & RoboShop MongoDB + Catalogue on a Docker Network](docker/day-48-dockerfile-instructions-roboshop-containers/README.md)

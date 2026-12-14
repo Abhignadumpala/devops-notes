@@ -194,7 +194,7 @@ Screenshots + fixes: [Debugging guide §8](../roboshop-debugging-guide/README.md
 
 ## 7. Stage 2: Automating with shell scripts
 
-Same project, now as code. Repo: [shellscript-roboshop-v1](https://github.com/Abhignadumpala/shellscript-roboshop-v1) · Notes: [Day 15](../day-15-shell-loops-error-handling-aws-cli/README.md), [Day 16](../day-16-roboshop-shell-scripts/README.md)
+Same project, now as code. Repo: [shellscript-roboshop-v1](https://github.com/Abhignadumpala/shellscript-roboshop-v1) · Notes: [Day 15](../shell-scripting/day-15-shell-loops-error-handling-aws-cli/README.md), [Day 16](../shell-scripting/day-16-roboshop-shell-scripts/README.md)
 
 | Script | What it does | My run time |
 |--------|--------------|-------------|
@@ -309,7 +309,7 @@ fi
 | 18 | Re-run ignored a changed service file | `systemctl start` does nothing on a running service | End every app script with `systemctl restart` + `validate` |
 | 19 | `groupId ... cannot be empty`, then "Updated R53 record" anyway (classmate's run) | SG `roboshop-rabbitmq` didn't exist → no instance → empty ID → all IPs → JSON split | Create the SG; `validate` after `run-instances`; check the ID isn't empty; quote `$IP` |
 
-Full table: [Day 16 troubleshooting](../day-16-roboshop-shell-scripts/troubleshooting.md)
+Full table: [Day 16 troubleshooting](../shell-scripting/day-16-roboshop-shell-scripts/troubleshooting.md)
 
 **Difference from Stage 1:** each of these I fixed **once**, in the file. In manual work I'd hit the same typo again on the next build.
 

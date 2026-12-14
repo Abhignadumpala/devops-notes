@@ -83,7 +83,7 @@ clean → install dependencies → compile → test → package → install
 - **JDK = JRE + extra tools for development**
 - While developing / building (like `mvn package` here) → need the **JDK** (that's why we install `java-25-openjdk-devel`).
 
-More on how Java compares with Node.js, Python and Go: [Day 11 - Backend Deployment](../day-11-backend-deployment-languages/README.md)
+More on how Java compares with Node.js, Python and Go: [Day 11 - Backend Deployment](../web-architecture/day-11-backend-deployment-languages/README.md)
 
 ---
 

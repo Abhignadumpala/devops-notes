@@ -2,7 +2,7 @@
 
 [← Back to all notes](../README.md)
 
-![RoboShop architecture](../day-10-databases-sql-nosql-cache-queues/images/01-roboshop-3-tier-architecture.svg)
+![RoboShop architecture](../web-architecture/day-10-databases-sql-nosql-cache-queues/images/01-roboshop-3-tier-architecture.svg)
 
 ![Who calls whom: every RoboShop server, its port and who it connects to](../roboshop-traffic-flow-incoming-outgoing/images/01-who-calls-whom.svg)
 

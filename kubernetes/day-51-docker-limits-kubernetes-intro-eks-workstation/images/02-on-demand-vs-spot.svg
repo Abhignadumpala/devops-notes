@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Spot = AWS's spare capacity, sold cheap</text>
+  <g font-size="14">
+  <text x="60" y="80" font-weight="700" fill="#202124">One AWS host: 100 GB RAM · 50 CPU</text>
+  <rect x="60" y="95" width="640" height="60" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="380" y="131" text-anchor="middle" font-weight="700" fill="#174ea6">Used by On-Demand customers: 80 GB · 40 CPU</text>
+  <rect x="700" y="95" width="200" height="60" rx="6" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+  <text x="800" y="122" text-anchor="middle" font-weight="700" fill="#b06000">Spare: 20 GB · 10 CPU</text>
+  <text x="800" y="142" text-anchor="middle" fill="#b06000">→ sold as Spot</text>
+
+  <rect x="60" y="190" width="400" height="160" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="260" y="218" text-anchor="middle" font-size="16" font-weight="700" fill="#174ea6">On-Demand</text>
+  <text x="85" y="252" fill="#202124">💲 full price, pay per second</text>
+  <text x="85" y="282" fill="#202124">✅ AWS never takes it back</text>
+  <text x="85" y="312" fill="#202124">use: databases, critical apps</text>
+
+  <rect x="500" y="190" width="400" height="160" rx="10" fill="#fef7e0" stroke="#f9ab00" stroke-width="2"/>
+  <text x="700" y="218" text-anchor="middle" font-size="16" font-weight="700" fill="#b06000">Spot</text>
+  <text x="525" y="252" fill="#202124">✅ 70–90% cheaper</text>
+  <text x="525" y="282" fill="#202124">❌ AWS can take it back: 2-minute notice</text>
+  <text x="525" y="312" fill="#202124">use: K8s nodes (pods move), dev, batch</text>
+  </g>
+</svg>

@@ -58,6 +58,10 @@ Notes are grouped by topic. Each topic is a folder, with one subfolder per day.
 - [Day 49 - Dockerfile Recap & LABEL, Docker Networks (bridge, host, overlay), Volumes & Docker Compose](docker/day-49-docker-networks-compose-volumes/README.md)
 - [Day 50 - Docker Best Practices (Multi-Stage Builds, Non-Root User, Layer Caching, .dockerignore) & Docker Architecture](docker/day-50-docker-best-practices-multi-stage-architecture/README.md)
 
+### [Kubernetes](kubernetes/README.md)
+
+- [Day 51 - Docker's Limits, Why Kubernetes, EKS Workstation Setup, Spot Instances & Namespaces](kubernetes/day-51-docker-limits-kubernetes-intro-eks-workstation/README.md)
+
 ## Projects
 
 - [Ansible Lab - control node + 2 managed nodes on AWS, SSH keys & ansible.cfg, step by step from an empty account](ansible-lab-control-node-managed-nodes/README.md)

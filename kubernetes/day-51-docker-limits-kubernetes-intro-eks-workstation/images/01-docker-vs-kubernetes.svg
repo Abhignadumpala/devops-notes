@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="420" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Docker on one host vs Kubernetes cluster</text>
+  <g font-size="14">
+  <rect x="30" y="60" width="400" height="330" rx="10" fill="#fce8e6" stroke="#d93025" stroke-width="2"/>
+  <text x="230" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#a50e0e">❌ Docker: one host</text>
+  <rect x="80" y="110" width="300" height="130" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+  <text x="230" y="134" text-anchor="middle" font-weight="700" fill="#202124">EC2 server</text>
+  <rect x="100" y="150" width="80" height="60" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="140" y="185" text-anchor="middle" fill="#202124">web</text>
+  <rect x="190" y="150" width="80" height="60" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="230" y="185" text-anchor="middle" fill="#202124">api</text>
+  <rect x="280" y="150" width="80" height="60" rx="6" fill="#e8f0fe" stroke="#1a73e8"/><text x="320" y="185" text-anchor="middle" fill="#202124">db</text>
+  <text x="230" y="270" text-anchor="middle" font-size="22" fill="#d93025">💥 server crashes</text>
+  <text x="230" y="300" text-anchor="middle" fill="#a50e0e">→ every container is down</text>
+  <text x="230" y="330" text-anchor="middle" fill="#a50e0e">no autoscaling · no load balancing</text>
+  <text x="230" y="355" text-anchor="middle" fill="#a50e0e">no secrets · volumes on one disk</text>
+
+  <rect x="470" y="60" width="460" height="330" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="700" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#137333">✅ Kubernetes: a cluster of nodes</text>
+  <rect x="560" y="104" width="280" height="36" rx="6" fill="#ffffff" stroke="#188038"/>
+  <text x="700" y="127" text-anchor="middle" font-weight="700" fill="#202124">Control plane (the brain)</text>
+  <line x1="590" y1="140" x2="560" y2="168" stroke="#188038" stroke-width="2"/>
+  <line x1="700" y1="140" x2="700" y2="168" stroke="#188038" stroke-width="2"/>
+  <line x1="810" y1="140" x2="840" y2="168" stroke="#188038" stroke-width="2"/>
+  <rect x="490" y="168" width="130" height="100" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="555" y="192" text-anchor="middle" font-weight="700" fill="#a50e0e">node 1 💥</text>
+  <text x="555" y="225" text-anchor="middle" fill="#a50e0e">crashed</text>
+  <rect x="635" y="168" width="130" height="100" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+  <text x="700" y="192" text-anchor="middle" font-weight="700" fill="#202124">node 2</text>
+  <rect x="650" y="205" width="48" height="30" rx="5" fill="#e8f0fe" stroke="#1a73e8"/><text x="674" y="225" text-anchor="middle" font-size="12">web</text>
+  <rect x="704" y="205" width="48" height="30" rx="5" fill="#e8f0fe" stroke="#1a73e8"/><text x="728" y="225" text-anchor="middle" font-size="12">api</text>
+  <rect x="780" y="168" width="130" height="100" rx="8" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+  <text x="845" y="192" text-anchor="middle" font-weight="700" fill="#202124">node 3</text>
+  <rect x="795" y="205" width="48" height="30" rx="5" fill="#e8f0fe" stroke="#1a73e8"/><text x="819" y="225" text-anchor="middle" font-size="12">db</text>
+  <rect x="849" y="205" width="48" height="30" rx="5" fill="#e6f4ea" stroke="#188038"/><text x="873" y="225" text-anchor="middle" font-size="12">web</text>
+  <text x="873" y="256" text-anchor="middle" font-size="11" fill="#137333">moved here</text>
+  <text x="700" y="300" text-anchor="middle" fill="#137333">self-healing · autoscaling · load balancing</text>
+  <text x="700" y="325" text-anchor="middle" fill="#137333">secrets · cluster networking</text>
+  <text x="700" y="350" text-anchor="middle" fill="#137333">rolling / blue-green / canary deploys</text>
+  </g>
+</svg>

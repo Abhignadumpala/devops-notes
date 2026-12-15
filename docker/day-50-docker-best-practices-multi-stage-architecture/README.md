@@ -887,8 +887,18 @@ docker run nginx:1.27
 3. **How does traffic go in and out of a container?**
    In: user → server IP and host port → `-p` port mapping → container port. Out: container → `docker0` bridge → NAT through the server's network → internet. Containers on the same user-defined network talk by name.
 
-4. **What Docker best practices do you follow?**
-   User-defined networks, named volumes, environment values at run time, official minimal images with pinned versions, multi-stage builds, a non-root user, good layer order for caching, `.dockerignore`, no secrets in images, image scanning, read-only config mounts and resource limits.
+4. **What Docker best practices have you implemented?**
+   In my projects (RoboShop containers and a Go app), I used these:
+   - **Pinned, minimal base images:** `node:24.11.1-alpine`, not `node:latest`, so builds repeat and the image stays small.
+   - **Multi-stage builds:** build the Go app in a `golang` stage and copy only the binary into a small runtime stage with `COPY --from=build`. The final image has no compiler inside, so it is much smaller.
+   - **Non-root user:** `adduser` plus `USER app` in the Dockerfile, so a hacked app doesn't get root.
+   - **Layer order for caching:** copy `package.json` and run `npm install` first, copy the code last.
+   - **`.dockerignore`:** keeps `.git`, `node_modules` and `.env` out of the build context, so builds are faster and secrets stay out of the image.
+   - **No secrets in images:** passwords go in at run time (`-e` / env file, or AWS Secrets Manager), never in `ENV`.
+   - **Runtime limits:** config mounted read-only (`:ro`) and `--memory` / `--cpus` limits on containers.
+   - **Image scanning:** Trivy to find CVEs before pushing.
+
+   > **One-liner:** Small pinned base, multi-stage, non-root, cache-friendly layer order, `.dockerignore`, no secrets, limits and scanning.
 
 5. **What is a multi-stage build and why use it?**
    A Dockerfile with several `FROM` stages. The first stage has compilers and dev dependencies to build the app; the final stage copies only the output with `COPY --from`. The image is much smaller and more secure.
@@ -897,7 +907,26 @@ docker run nginx:1.27
    If the app is hacked, the attacker gets root inside the container and has a better chance of escaping to the server. Create a user in the Dockerfile (`adduser`) and switch with `USER`.
 
 7. **How does Docker layer caching work, and how do you use it?**
-   Each instruction is a layer; Docker reuses a layer if the instruction and its files didn't change. Once one layer changes, all layers after it rebuild. Put rarely changing steps (install dependencies) first, the frequently changing code last, and combine `RUN` lines.
+   - Every Dockerfile instruction (`FROM`, `RUN`, `COPY`…) creates a **layer**, and layers stack on top of each other.
+   - On a rebuild, Docker checks each instruction from top to bottom. If the instruction **and its input files** haven't changed, Docker reuses the saved layer (you see `CACHED`). For `COPY`/`ADD` it compares the files' checksums.
+   - As soon as one layer changes, **that layer and every layer after it** are rebuilt, even if they didn't change.
+
+   So the **order** matters:
+
+   ```dockerfile
+   # ❌ Slow: any code change breaks the cache at COPY, so npm install runs every time
+   COPY . .
+   RUN npm install
+
+   # ✅ Fast: npm install is CACHED until package.json changes
+   COPY package.json .
+   RUN npm install
+   COPY . .
+   ```
+
+   How I use it: put steps that rarely change (base image, installing packages and dependencies) at the **top**, and the app code that changes often at the **bottom**. I also join related `RUN` lines with `&&` to keep fewer layers, and use `.dockerignore` so junk files don't break the cache.
+
+   > **One-liner:** Each instruction is a layer; Docker reuses unchanged layers, but one change rebuilds everything after it, so put rarely changing steps first and code last.
 
 ### Other Questions
 

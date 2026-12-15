@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c4043"/></marker>
+  </defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Multi-stage build: build in a big image, ship only the output</text>
+  <g font-size="14" fill="#3c4043" text-anchor="middle">
+  <rect x="40" y="64" width="400" height="280" rx="10" fill="#fce8e6" stroke="#d93025" stroke-width="2"/>
+  <text x="240" y="92" font-size="16" font-weight="700" fill="#a50e0e">Stage 1: build</text>
+  <text x="240" y="114" font-family="Consolas, monospace" fill="#202124">FROM golang:1.24 AS build</text>
+  <rect x="70" y="132" width="340" height="40" rx="6" fill="#ffffff" stroke="#d93025"/>
+  <text x="240" y="157">Go compiler + build tools</text>
+  <rect x="70" y="180" width="340" height="40" rx="6" fill="#ffffff" stroke="#d93025"/>
+  <text x="240" y="205">source code (main.go) + cache</text>
+  <rect x="70" y="228" width="340" height="40" rx="6" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="240" y="253" font-weight="700" fill="#137333">/app/app  (the built binary)</text>
+  <text x="240" y="300" font-weight="700" fill="#a50e0e">❌ thrown away after the build</text>
+  <text x="240" y="324">big: hundreds of MB</text>
+
+  <rect x="540" y="64" width="380" height="280" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="730" y="92" font-size="16" font-weight="700" fill="#137333">Stage 2: run (final image)</text>
+  <text x="730" y="114" font-family="Consolas, monospace" fill="#202124">FROM alpine:3.21</text>
+  <rect x="570" y="180" width="320" height="40" rx="6" fill="#ffffff" stroke="#188038"/>
+  <text x="730" y="205">small alpine base</text>
+  <rect x="570" y="228" width="320" height="40" rx="6" fill="#ffffff" stroke="#188038" stroke-width="2"/>
+  <text x="730" y="253" font-weight="700" fill="#137333">/app/app  (only this is copied)</text>
+  <text x="730" y="300" font-weight="700" fill="#137333">✅ this is what you push and run</text>
+  <text x="730" y="324">small + no compiler inside = safer</text>
+  </g>
+  <line x1="412" y1="248" x2="566" y2="248" stroke="#3c4043" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="490" y="276" text-anchor="middle" font-size="13" font-family="Consolas, monospace" fill="#202124">COPY</text>
+  <text x="490" y="294" text-anchor="middle" font-size="13" font-family="Consolas, monospace" fill="#202124">--from=build</text>
+  <text x="480" y="380" text-anchor="middle" font-size="14" fill="#3c4043">Each FROM = one stage. Only the last stage becomes the image.</text>
+</svg>

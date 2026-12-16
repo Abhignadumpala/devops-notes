@@ -62,6 +62,11 @@ Notes are grouped by topic. Each topic is a folder, with one subfolder per day.
 
 - [Day 51 - Docker's Limits, Why Kubernetes, EKS Workstation Setup, Spot Instances & Namespaces](kubernetes/day-51-docker-limits-kubernetes-intro-eks-workstation/README.md)
 
+### [AWS Networking](aws-networking/README.md)
+
+- [Public Traffic to Private Apps: ALB in Public Subnets, Apps and DBs in Private Subnets](aws-networking/01-public-traffic-to-private-apps/README.md)
+- [SSH into Private Servers Through a Bastion Host (and SSM)](aws-networking/02-ssh-private-servers-via-bastion/README.md)
+
 ## Projects
 
 - [Ansible Lab - control node + 2 managed nodes on AWS, SSH keys & ansible.cfg, step by step from an empty account](ansible-lab-control-node-managed-nodes/README.md)

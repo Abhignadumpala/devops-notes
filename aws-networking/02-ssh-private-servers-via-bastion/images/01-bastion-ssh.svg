@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/></marker>
+  <marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d93025"/></marker></defs>
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">SSH into a private server through a bastion host</text>
+  <g font-size="14">
+  <rect x="30" y="150" width="150" height="70" rx="10" fill="#f1f3f4" stroke="#5f6368" stroke-width="2"/>
+  <text x="105" y="180" text-anchor="middle" font-weight="700" fill="#202124">💻 Laptop</text>
+  <text x="105" y="202" text-anchor="middle" font-size="12" fill="#5f6368">key stays here</text>
+
+  <rect x="230" y="60" width="700" height="330" rx="12" fill="none" stroke="#5f6368" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="246" y="82" font-weight="700" fill="#5f6368">VPC</text>
+
+  <rect x="260" y="100" width="260" height="170" rx="10" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="390" y="124" text-anchor="middle" font-weight="700" fill="#137333">Public subnet</text>
+  <rect x="300" y="145" width="180" height="70" rx="8" fill="#ffffff" stroke="#188038" stroke-width="2"/>
+  <text x="390" y="173" text-anchor="middle" font-weight="700" fill="#202124">Bastion host</text>
+  <text x="390" y="195" text-anchor="middle" font-size="12" fill="#5f6368">54.12.34.56 (public)</text>
+  <text x="390" y="245" text-anchor="middle" font-size="12" fill="#137333">bastion-sg: 22 from your IP only</text>
+
+  <rect x="600" y="100" width="300" height="170" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="750" y="124" text-anchor="middle" font-weight="700" fill="#174ea6">Private subnet (no public IP)</text>
+  <rect x="660" y="145" width="180" height="70" rx="8" fill="#ffffff" stroke="#1a73e8" stroke-width="2"/>
+  <text x="750" y="173" text-anchor="middle" font-weight="700" fill="#202124">catalogue</text>
+  <text x="750" y="195" text-anchor="middle" font-size="12" fill="#5f6368">10.0.11.25 (private)</text>
+  <text x="750" y="245" text-anchor="middle" font-size="12" fill="#174ea6">22 from bastion-sg only</text>
+
+  <line x1="180" y1="180" x2="298" y2="180" stroke="#1a73e8" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="239" y="170" text-anchor="middle" font-size="12" fill="#174ea6">① ssh</text>
+  <line x1="480" y1="180" x2="658" y2="180" stroke="#1a73e8" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="569" y="170" text-anchor="middle" font-size="12" fill="#174ea6">② ssh private IP</text>
+
+  <path d="M105,220 C105,305 750,305 750,276" fill="none" stroke="#d93025" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r)"/>
+  <text x="430" y="328" text-anchor="middle" fill="#a50e0e">❌ direct SSH from laptop: no public IP, no route</text>
+
+  <rect x="260" y="342" width="640" height="34" rx="8" fill="#fef7e0" stroke="#f9ab00"/>
+  <text x="580" y="364" text-anchor="middle" font-family="Consolas, monospace" fill="#202124">ssh -J ec2-user@54.12.34.56 ec2-user@10.0.11.25</text>
+  </g>
+</svg>

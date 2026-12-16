@@ -61,6 +61,7 @@ Notes are grouped by topic. Each topic is a folder, with one subfolder per day.
 ### [Kubernetes](kubernetes/README.md)
 
 - [Day 51 - Docker's Limits, Why Kubernetes, EKS Workstation Setup, Spot Instances & Namespaces](kubernetes/day-51-docker-limits-kubernetes-intro-eks-workstation/README.md)
+- [Day 52 - Pods, Labels & Annotations, Resource Limits, ConfigMaps & Secrets, Services, ReplicaSet](kubernetes/day-52-pods-labels-resources-configmap-secret-services-replicaset/README.md)
 
 ### [AWS Networking](aws-networking/README.md)
 

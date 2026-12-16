@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="400" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">A Pod with two containers (main app + sidecar)</text>
+  <rect x="60" y="60" width="840" height="300" rx="12" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="480" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#137333">Pod: nginx-sidecar · one IP: 192.168.12.40</text>
+  <rect x="110" y="110" width="280" height="130" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="250" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">Container 1: nginx</text>
+  <text x="250" y="168" text-anchor="middle" font-size="14" fill="#202124">main app, port 80</text>
+  <text x="250" y="194" text-anchor="middle" font-size="14" fill="#202124">writes access.log</text>
+  <rect x="570" y="110" width="280" height="130" rx="10" fill="#fef7e0" stroke="#e37400" stroke-width="2"/>
+  <text x="710" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">Container 2: log-reader</text>
+  <text x="710" y="168" text-anchor="middle" font-size="14" fill="#202124">sidecar (busybox)</text>
+  <text x="710" y="194" text-anchor="middle" font-size="14" fill="#202124">reads access.log, ships it</text>
+  <line x1="390" y1="160" x2="570" y2="160" stroke="#188038" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="480" y="150" text-anchor="middle" font-size="13" fill="#137333">talk on localhost</text>
+  <rect x="250" y="270" width="460" height="60" rx="10" fill="#ffffff" stroke="#5f6368" stroke-width="2"/>
+  <text x="480" y="296" text-anchor="middle" font-size="15" font-weight="700" fill="#202124">Shared volume (emptyDir): /var/log/nginx</text>
+  <text x="480" y="318" text-anchor="middle" font-size="13" fill="#5f6368">both containers see the same files</text>
+  <line x1="250" y1="240" x2="330" y2="270" stroke="#5f6368" stroke-width="2"/>
+  <line x1="710" y1="240" x2="630" y2="270" stroke="#5f6368" stroke-width="2"/>
+  <text x="480" y="385" text-anchor="middle" font-size="14" fill="#202124">Same Pod = same network (one IP, localhost) + same storage (shared volumes)</text>
+</svg>

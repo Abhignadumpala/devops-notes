@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="470" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Service types: each one builds on the one below</text>
+  <g font-size="14">
+  <!-- users -->
+  <rect x="30" y="70" width="150" height="50" rx="8" fill="#f1f3f4" stroke="#5f6368" stroke-width="2"/>
+  <text x="105" y="100" text-anchor="middle" font-weight="700" fill="#202124">🌐 User</text>
+  <!-- LB -->
+  <rect x="240" y="60" width="680" height="70" rx="10" fill="#fef7e0" stroke="#e37400" stroke-width="2"/>
+  <text x="580" y="88" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">3. LoadBalancer → AWS Classic Load Balancer</text>
+  <text x="580" y="112" text-anchor="middle" fill="#5f6368">http://a1b2c3….us-east-1.elb.amazonaws.com</text>
+  <line x1="180" y1="95" x2="240" y2="95" stroke="#202124" stroke-width="2"/>
+  <!-- NodePort -->
+  <rect x="240" y="160" width="680" height="70" rx="10" fill="#fce8e6" stroke="#d93025" stroke-width="2"/>
+  <text x="580" y="188" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">2. NodePort → port 30007 open on every node</text>
+  <text x="580" y="212" text-anchor="middle" fill="#5f6368">http://&lt;node-public-ip&gt;:30007</text>
+  <line x1="580" y1="130" x2="580" y2="160" stroke="#202124" stroke-width="2"/>
+  <!-- ClusterIP -->
+  <rect x="240" y="260" width="680" height="70" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="580" y="288" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">1. ClusterIP (default) → fixed IP + DNS name inside the cluster</text>
+  <text x="580" y="312" text-anchor="middle" fill="#5f6368">http://nginx  (10.100.45.12:80)</text>
+  <line x1="580" y1="230" x2="580" y2="260" stroke="#202124" stroke-width="2"/>
+  <!-- pods -->
+  <line x1="580" y1="330" x2="380" y2="370" stroke="#188038" stroke-width="2"/>
+  <line x1="580" y1="330" x2="580" y2="370" stroke="#188038" stroke-width="2"/>
+  <line x1="580" y1="330" x2="780" y2="370" stroke="#188038" stroke-width="2"/>
+  <rect x="310" y="370" width="140" height="50" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="380" y="400" text-anchor="middle" fill="#202124">Pod app=nginx</text>
+  <rect x="510" y="370" width="140" height="50" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="580" y="400" text-anchor="middle" fill="#202124">Pod app=nginx</text>
+  <rect x="710" y="370" width="140" height="50" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="780" y="400" text-anchor="middle" fill="#202124">Pod app=nginx</text>
+  <text x="480" y="452" text-anchor="middle" fill="#202124">The Service finds pods by label (selector app=nginx) and load-balances between them</text>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="360" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">ReplicaSet keeps the pod count at "replicas: 3"</text>
+  <g font-size="14">
+  <rect x="330" y="60" width="300" height="60" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="480" y="86" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">ReplicaSet: frontend</text>
+  <text x="480" y="108" text-anchor="middle" fill="#5f6368">want 3 · selector app=frontend</text>
+  <line x1="420" y1="120" x2="150" y2="180" stroke="#1a73e8" stroke-width="2"/>
+  <line x1="460" y1="120" x2="380" y2="180" stroke="#1a73e8" stroke-width="2"/>
+  <line x1="500" y1="120" x2="610" y2="180" stroke="#1a73e8" stroke-width="2"/>
+  <line x1="540" y1="120" x2="830" y2="180" stroke="#1a73e8" stroke-width="2" stroke-dasharray="6 4"/>
+  <rect x="60" y="180" width="180" height="70" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="150" y="210" text-anchor="middle" font-weight="700" fill="#202124">frontend-469fp</text>
+  <text x="150" y="232" text-anchor="middle" fill="#137333">Running</text>
+  <rect x="290" y="180" width="180" height="70" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="380" y="210" text-anchor="middle" font-weight="700" fill="#202124">frontend-k2xvd</text>
+  <text x="380" y="232" text-anchor="middle" fill="#137333">Running</text>
+  <rect x="520" y="180" width="180" height="70" rx="8" fill="#fce8e6" stroke="#d93025" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="610" y="210" text-anchor="middle" font-weight="700" fill="#a50e0e">frontend-8wq7z</text>
+  <text x="610" y="232" text-anchor="middle" fill="#a50e0e">💥 deleted</text>
+  <rect x="740" y="180" width="180" height="70" rx="8" fill="#fef7e0" stroke="#e37400" stroke-width="2"/>
+  <text x="830" y="210" text-anchor="middle" font-weight="700" fill="#202124">frontend-zt5mc</text>
+  <text x="830" y="232" text-anchor="middle" fill="#e37400">✨ new, created at once</text>
+  <text x="480" y="295" text-anchor="middle" fill="#202124">Pod name = &lt;replicaset-name&gt;-&lt;5 random characters&gt;</text>
+  <text x="480" y="322" text-anchor="middle" fill="#5f6368">Count drops to 2 → ReplicaSet creates 1 more → back to 3 (self-healing)</text>
+  </g>
+</svg>

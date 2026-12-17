@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="960" height="380" rx="12" fill="#ffffff"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#202124">Deployment → ReplicaSet → Pods (and how the names are built)</text>
+  <g font-size="14">
+  <rect x="330" y="58" width="300" height="56" rx="10" fill="#f3e8fd" stroke="#8430ce" stroke-width="2"/>
+  <text x="480" y="82" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">Deployment: nginx</text>
+  <text x="480" y="103" text-anchor="middle" fill="#5f6368">replicas: 3 · image: nginx:1.26</text>
+  <line x1="480" y1="114" x2="480" y2="150" stroke="#8430ce" stroke-width="2"/>
+  <text x="492" y="138" fill="#8430ce">creates</text>
+  <rect x="330" y="150" width="300" height="56" rx="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="2"/>
+  <text x="480" y="174" text-anchor="middle" font-size="16" font-weight="700" fill="#202124">ReplicaSet: nginx-5755c69f54</text>
+  <text x="480" y="195" text-anchor="middle" fill="#5f6368">keeps 3 pods running</text>
+  <line x1="420" y1="206" x2="180" y2="250" stroke="#1a73e8" stroke-width="2"/>
+  <line x1="480" y1="206" x2="480" y2="250" stroke="#1a73e8" stroke-width="2"/>
+  <line x1="540" y1="206" x2="780" y2="250" stroke="#1a73e8" stroke-width="2"/>
+  <rect x="80" y="250" width="200" height="56" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="180" y="283" text-anchor="middle" font-weight="700" fill="#202124">nginx-5755c69f54-87zpl</text>
+  <rect x="380" y="250" width="200" height="56" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="480" y="283" text-anchor="middle" font-weight="700" fill="#202124">nginx-5755c69f54-k9d2x</text>
+  <rect x="680" y="250" width="200" height="56" rx="8" fill="#e6f4ea" stroke="#188038" stroke-width="2"/>
+  <text x="780" y="283" text-anchor="middle" font-weight="700" fill="#202124">nginx-5755c69f54-q4w7m</text>
+  <text x="480" y="340" text-anchor="middle" font-size="15" fill="#202124"><tspan font-weight="700" fill="#8430ce">nginx</tspan> - <tspan font-weight="700" fill="#1a73e8">5755c69f54</tspan> - <tspan font-weight="700" fill="#188038">87zpl</tspan></text>
+  <text x="480" y="364" text-anchor="middle" fill="#5f6368">deployment name  ·  pod-template-hash (one per version)  ·  5 random characters (one per pod)</text>
+  </g>
+</svg>

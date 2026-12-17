@@ -8,3 +8,4 @@ Kubernetes notes, day by day. Each day is its own folder with a README, diagrams
 |---|---|
 | [Day 51](day-51-docker-limits-kubernetes-intro-eks-workstation/README.md) | Docker's limits · why Kubernetes · workstation (Docker, eksctl, kubectl, AWS CLI) · On-Demand vs Spot · first EKS cluster with `eksctl` · objects, `apiVersion` · namespaces |
 | [Day 52](day-52-pods-labels-resources-configmap-secret-services-replicaset/README.md) | Pods · multi-container (sidecar) · labels & annotations · requests & limits · ConfigMap · Secret (encoding vs encryption) · Services (ClusterIP, NodePort, LoadBalancer) · ReplicaSet |
+| [Day 53](day-53-sets-deployment-rolling-update/README.md) | Sets (ReplicaSet, Deployment, DaemonSet, StatefulSet) · old way of deploying vs Deployment · pod names · rolling update · rollback |

@@ -24,6 +24,7 @@
 6. [ConfigMap](#6-configmap)
 7. [Secret (encoding vs encryption)](#7-secret-encoding-vs-encryption)
 8. [Service](#8-service)
+   - [8.1 How pod IPs get added to a Service (Endpoints)](#81-how-pod-ips-get-added-to-a-service-endpoints)
 9. [ReplicaSet](#9-replicaset)
 
 **Part 2: Lab**
@@ -294,6 +295,80 @@ How a LoadBalancer Service works on AWS:
 | NodePort | Quick test ✅ | ❌ Only for debugging; opens ports on every node |
 
 > **One-liner:** A Service gives pods a stable name and load-balances to them by label; ClusterIP is internal, NodePort opens a port on every node, LoadBalancer creates a cloud load balancer on top of NodePort.
+
+### 8.1 How pod IPs get added to a Service (Endpoints)
+
+**Definition:** **Endpoints** are the list of pod IPs that a Service sends traffic to. The **EndpointSlice controller** builds this list automatically. It picks every pod whose labels match the Service's selector and that is **Ready**.
+
+- **Who does the work:** not the Service itself. A Service is only a saved rule (selector + ports). The **EndpointSlice controller** inside **kube-controller-manager** on the control plane does the matching.
+- **How it knows:** it does not scan the cluster again and again. It **watches** the **kube-apiserver**, and the API server tells it right away when a pod is created, deleted, changes labels or becomes ready / not ready.
+- **Where the IPs are kept:** in a **separate object** called **EndpointSlice** (older name: Endpoints), linked to the Service by the label `kubernetes.io/service-name=<service>`. The Service object itself has **no pod IPs**.
+
+Step by step:
+
+```
+1. You create a Service with  selector: app=nginx
+2. EndpointSlice controller asks the API server:
+   "which pods have label app=nginx AND are Ready?"
+3. It writes their IPs into an EndpointSlice (through the API server → saved in etcd)
+4. kube-proxy on every worker node watches the API server, sees the EndpointSlice,
+   and sets network rules (iptables)
+5. Traffic to the Service IP → sent to one of those pod IPs
+```
+
+Where everything lives:
+
+```
+            CONTROL PLANE
+ ┌──────────────────────────────────────┐
+ │  etcd  ◄────►  kube-apiserver         │
+ │ (database)       ▲       ▲            │
+ │                  │ watch │            │
+ │   kube-controller-manager             │
+ │   (EndpointSlice controller)          │
+ └──────────────────────────┼────────────┘
+                            │ watch
+             ┌──────────────┴──────────────┐
+        WORKER NODE 1                 WORKER NODE 2
+        kube-proxy (iptables)         kube-proxy (iptables)
+```
+
+How the Service and its IPs are linked:
+
+```
+Service "nginx"                  EndpointSlice "nginx-abc12"
+ selector: app=nginx   ◄──────    label: kubernetes.io/service-name=nginx
+ port: 80                         endpoints:
+ clusterIP: 10.100.5.20             - 10.0.1.5  (ready) ✅
+ (no pod IPs here)                  - 10.0.1.6  (ready) ✅
+
+ Pod app=web 10.0.1.7  ❌ not added (label doesn't match)
+ Pod app=nginx 10.0.1.8 but readiness failing ❌ not added (not Ready)
+```
+
+`kubectl describe svc nginx` reads **both** objects and shows them on one screen, so the endpoints look like part of the Service:
+
+```
+Name:        nginx
+Selector:    app=nginx                    ← from the Service
+Type:        ClusterIP                    ← from the Service
+IP:          10.100.5.20                  ← from the Service
+Port:        80/TCP                       ← from the Service
+Endpoints:   10.0.1.5:80,10.0.1.6:80      ← read from the EndpointSlice
+```
+
+| Situation | What happens to the endpoints list |
+|---|---|
+| New pod with matching label becomes Ready | IP **added** within seconds |
+| Pod deleted | IP **removed** |
+| Label removed from a pod | IP **removed** (pod still runs) |
+| Readiness probe fails | IP **removed** until it is Ready again |
+| Service has **no selector** | No endpoints made; you fill them yourself |
+| `Endpoints: <none>` | Selector doesn't match any pod, or the pods aren't Ready |
+
+**Real-life analogy:** the reception desk (Service) has a staff list on the wall (EndpointSlice). The HR office (EndpointSlice controller) updates that list the moment someone joins, leaves or goes on break. The receptionist never searches the building; they just read the list.
+
+> **One-liner:** A Service finds pods by label selector; the EndpointSlice controller in kube-controller-manager watches the API server and keeps the ready, matching pod IPs in a separate EndpointSlice object, and kube-proxy on each node routes Service traffic to those IPs.
 
 ## 9. ReplicaSet
 
@@ -780,6 +855,44 @@ kubectl get endpoints nginx
 
 **Expected:** the pod IP with `:80`. If it says `<none>`, the selector doesn't match the pod's labels.
 
+See the separate EndpointSlice object that really holds the pod IPs:
+
+```bash
+kubectl get endpointslices -l kubernetes.io/service-name=nginx
+```
+
+**Expected:** one slice named like `nginx-abc12` with the pod IP ✅.
+
+Compare with the pod's own IP and labels:
+
+```bash
+kubectl get pods -o wide --show-labels
+```
+
+**Expected:** the `nginx` pod IP is the same IP shown in the endpoints ✅.
+
+Remove the `app` label from the pod (the `-` at the end means "remove"):
+
+```bash
+kubectl label pod nginx app-
+```
+
+Check the endpoints again:
+
+```bash
+kubectl get endpoints nginx
+```
+
+**Expected:** `<none>`. The pod is still running, but it left the Service because its label no longer matches.
+
+Put the label back:
+
+```bash
+kubectl label pod nginx app=nginx
+```
+
+**Expected:** `kubectl get endpoints nginx` shows the pod IP again within seconds ✅.
+
 Call the Service by its name from another pod (`nginx-sidecar` has `wget` in its sidecar):
 
 ```bash
@@ -1071,3 +1184,15 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 12. **What is a ReplicaSet? How are its pods named?**
     It keeps the desired number of identical pods running, recreating any that are deleted or lost, using a label selector. Pods are named `<replicaset-name>-<5 random characters>`, like `frontend-469fp`. In practice we create a Deployment, which manages ReplicaSets for us.
+
+13. **How do pod IPs get added under a Service?**
+    The EndpointSlice controller in kube-controller-manager watches the API server for pods and Services. It finds pods whose labels match the Service selector and that are Ready, and writes their IPs into an EndpointSlice linked to the Service. kube-proxy on each node reads it and routes traffic to those IPs.
+
+14. **Does the Service check the cluster all the time to find pods?**
+    No. The Service is only a saved rule. The controller uses a **watch** on the API server, so it is told about every pod change right away instead of polling.
+
+15. **Where are the endpoint IPs stored? Inside the Service?**
+    No. They are in a separate EndpointSlice object (label `kubernetes.io/service-name=<svc>`), saved in etcd. `kubectl describe svc` just shows both together.
+
+16. **A Service shows `Endpoints: <none>`. What do you check?**
+    First, does the Service selector match the pod labels (`kubectl get pods --show-labels`)? Second, are the pods Ready (readiness probe passing)? Also check `targetPort` matches the container port.

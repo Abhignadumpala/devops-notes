@@ -63,6 +63,7 @@ Notes are grouped by topic. Each topic is a folder, with one subfolder per day.
 - [Day 51 - Docker's Limits, Why Kubernetes, EKS Workstation Setup, Spot Instances & Namespaces](kubernetes/day-51-docker-limits-kubernetes-intro-eks-workstation/README.md)
 - [Day 52 - Pods, Labels & Annotations, Resource Limits, ConfigMaps & Secrets, Services, ReplicaSet](kubernetes/day-52-pods-labels-resources-configmap-secret-services-replicaset/README.md)
 - [Day 53 - Sets (ReplicaSet, Deployment, DaemonSet, StatefulSet), Deployment & Rolling Update](kubernetes/day-53-sets-deployment-rolling-update/README.md)
+- [Day 54 - Health Checks (Probes), Config Files from ConfigMaps, Volumes (EBS vs EFS vs S3, emptyDir, hostPath) & DaemonSet](kubernetes/day-54-probes-configmap-files-volumes-daemonset/README.md)
 
 ### [AWS Networking](aws-networking/README.md)
 

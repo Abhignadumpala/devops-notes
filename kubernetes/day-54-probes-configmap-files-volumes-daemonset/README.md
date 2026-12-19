@@ -21,6 +21,8 @@
 3. [kubectx and kubens](#3-kubectx-and-kubens)
 4. [Why storage lives outside the cluster](#4-why-storage-lives-outside-the-cluster)
 5. [EBS vs EFS vs S3](#5-ebs-vs-efs-vs-s3)
+   - [5.1 What the filesystem does on EBS](#51-what-the-filesystem-does-on-ebs)
+   - [5.2 EBS vs EFS: when to use which in production](#52-ebs-vs-efs-when-to-use-which-in-production)
 6. [Ephemeral volumes: emptyDir and hostPath](#6-ephemeral-volumes-emptydir-and-hostpath)
 7. [DaemonSet](#7-daemonset)
 8. [Permanent storage: PV, PVC, StorageClass](#8-permanent-storage-pv-pvc-storageclass)
@@ -173,6 +175,115 @@ EBS: 1 disk ── 1 server              EFS: 1 shared folder ── many server
 **Analogy:** EBS = your **laptop's own hard disk**. EFS = a **shared office drive**. S3 = **Google Drive in the cloud**.
 
 > **One-liner:** EBS is a fast block disk for one instance in one AZ (databases), EFS is a shared NFS filesystem for many instances, and S3 is object storage over HTTPS for files and backups.
+
+### 5.1 What the filesystem does on EBS
+
+**Definition:** A **filesystem** (ext4, xfs) is the software layer that turns an EBS volume's raw **blocks** into **files and folders**, and keeps track of which blocks belong to which file.
+
+- An EBS volume alone is just a row of numbered blocks. It doesn't know what a "file" or "folder" is.
+- The filesystem keeps a **catalogue**: file name → which blocks, plus size, owner, permissions and time.
+- Every create, read, update and delete (CRUD) goes through the filesystem.
+
+| Job | Simple meaning |
+|---|---|
+| **Create** | Picks free blocks for a new file and writes the data |
+| **Read** | Finds which blocks hold `app.log` and joins them back into the file |
+| **Update** | Changes the right blocks, or adds blocks when the file grows |
+| **Delete** | Marks the file's blocks as free again |
+| **Folders** | Builds the tree: `/data/mysql/...` |
+| **Safety (journaling)** | Writes a small log first, so a crash doesn't corrupt files |
+
+**Analogy:** EBS is an **empty library** with numbered shelves (blocks). The filesystem is the **librarian and the catalogue**: it decides which shelf each book goes on and finds it again when you ask by name.
+
+```
+ App:   "open /data/app.log"
+          │
+          ▼
+ FILESYSTEM (ext4 / xfs)
+   catalogue: app.log → blocks 12, 13, 57
+          │
+          ▼
+ EBS VOLUME (raw blocks)
+ [0][1]...[12][13]...[57]...   ← just numbered blocks, no file names
+```
+
+**That's why a new EBS volume needs 3 steps before use:**
+
+See the new disk (no filesystem yet):
+
+```bash
+lsblk
+```
+
+Create a filesystem on it:
+
+```bash
+sudo mkfs -t xfs /dev/nvme1n1
+```
+
+Make a folder to use as the mount point:
+
+```bash
+sudo mkdir -p /data
+```
+
+Mount the disk on that folder so apps can use it:
+
+```bash
+sudo mount /dev/nvme1n1 /data
+```
+
+| Step | Meaning |
+|---|---|
+| Format (`mkfs`) | Put a filesystem on the raw blocks |
+| Mount | Connect it to a folder (`/data`) so apps can read and write files |
+
+> In EKS you don't run these. The **EBS CSI driver** formats and mounts the disk for the pod automatically when a PVC uses it.
+
+| | EBS | EFS |
+|---|---|---|
+| Filesystem | **You choose** and create it (ext4, xfs) | **Already there** (NFS); no choice |
+| Who manages the blocks | Your server's filesystem | AWS |
+
+> **One-liner:** EBS only gives raw blocks; the filesystem (ext4/xfs) turns them into files and folders and handles create, read, update and delete, so a new EBS volume must be formatted and mounted first.
+
+### 5.2 EBS vs EFS: when to use which in production
+
+**Rule:** use **EBS by default**. Switch to **EFS only when many pods must read and write the same files at the same time**. Put big files that apps share over the internet (images, videos, backups) in **S3**.
+
+| Ask this | If yes → |
+|---|---|
+| Is it a **database** or one app that needs **fast** disk? | **EBS** |
+| Must **many pods / servers share the same files** at once? | **EFS** |
+| Must pods move between **AZs** and keep the same data? | **EFS** (EBS is stuck in one AZ) |
+| Are they files users upload/download (images, videos, PDFs) or backups? | **S3** |
+
+| | EBS | EFS |
+|---|---|---|
+| Speed | ✅ **Fastest**, low latency | Slower (network filesystem) |
+| Sharing | ❌ One instance / one pod at a time (`ReadWriteOnce`) | ✅ Many at once (`ReadWriteMany`) |
+| AZ | ❌ Locked to one AZ | ✅ All AZs in the region |
+| Cost | ✅ **Cheaper**, pay for the size you create | ~3× more per GB, pay for what you use |
+| Size | Fixed (you can grow it) | Grows and shrinks automatically |
+| Best for | Databases, OS disks, Kafka, Elasticsearch | Shared uploads, CMS (WordPress), shared config/ML data |
+
+**Real examples (RoboShop):**
+
+| Component | Storage | Why |
+|---|---|---|
+| MySQL, MongoDB, Redis (StatefulSet) | **EBS** gp3 | Fast, each pod has its own disk |
+| Frontend / cart / catalogue (Deployment) | **None** (stateless) | No data stored in the pod |
+| Product images uploaded by admins, shared by all pods | **S3** (or EFS) | Shared across pods and AZs |
+| Database backups | **S3** | Cheap, durable |
+
+**Which do DevOps engineers use most?**
+- **EBS by far**: almost every EKS cluster uses **EBS (gp3) through the EBS CSI driver** for StatefulSets and databases. It's the default storage.
+- **EFS sometimes**: only when shared `ReadWriteMany` storage is really needed.
+- **Even better for databases in production:** a managed service like **Amazon RDS** or **DocumentDB**, so the data doesn't live inside the cluster at all. EBS in the cluster is common for dev, test and self-managed databases.
+
+**Analogy:** EBS = your **own laptop's SSD** (fast, only yours). EFS = the **office shared drive** (everyone can use it, a bit slower, costs more).
+
+> **One-liner:** EBS is the default for production apps and databases because it's fast and cheap but tied to one pod and one AZ; we use EFS only when many pods need to share the same files across AZs, and S3 for user files and backups.
 
 ## 6. Ephemeral volumes: emptyDir and hostPath
 
@@ -754,6 +865,8 @@ eksctl delete cluster --config-file=eksctl.yaml
 | kubectx / kubens | Switch cluster / default namespace quickly |
 | Ephemeral | Pods, containers, nodes are temporary; keep data outside |
 | EBS / EFS / S3 | Block disk (1 instance, 1 AZ) / shared NFS (many) / objects over HTTPS |
+| Filesystem on EBS | ext4/xfs turns raw blocks into files and folders; format + mount first |
+| EBS vs EFS in prod | EBS by default (fast, cheap); EFS only for shared ReadWriteMany |
 | emptyDir | Temp folder shared by the pod's containers; dies with the pod |
 | hostPath | Node folder; read-only for log agents only |
 | DaemonSet | One pod per node; log and monitoring agents |
@@ -816,3 +929,15 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 15. **What are PV, PVC and StorageClass?**
     PV is the actual disk in Kubernetes. PVC is a pod's request for storage ("10 Gi"). StorageClass is the recipe used to create disks automatically (for example EBS gp3 through the EBS CSI driver).
+
+16. **What is the role of the filesystem on an EBS volume?**
+    EBS gives only raw blocks. The filesystem (ext4, xfs) organises them into files and folders, keeps the map of which blocks belong to which file, and handles create, read, update and delete. That's why a new volume is formatted (`mkfs`) and mounted before use.
+
+17. **EBS or EFS for a production database on EKS? Why?**
+    EBS (gp3) through the EBS CSI driver: it's faster and cheaper, and each database pod in a StatefulSet gets its own disk. EFS is a network filesystem, slower, and meant for sharing. Even better in production is a managed database like RDS.
+
+18. **When would you choose EFS over EBS?**
+    When many pods must read and write the same files at the same time (`ReadWriteMany`), or pods move across AZs and need the same data, for example shared uploads or WordPress content.
+
+19. **A pod with an EBS volume moved to a node in another AZ and is stuck Pending. Why?**
+    An EBS volume can attach only to a node in its own AZ. Fix it by keeping the pod in that AZ (the StorageClass uses `WaitForFirstConsumer` and the scheduler respects the volume's zone), or use EFS if the data must be available in every AZ.

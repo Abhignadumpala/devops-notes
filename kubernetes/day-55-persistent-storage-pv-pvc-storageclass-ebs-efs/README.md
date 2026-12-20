@@ -8,7 +8,7 @@
 
 | Part | Topic | What you learn |
 |---|---|---|
-| **Part 1: Concepts** | Secrets as volumes · the storage team · PV, PVC, StorageClass · static vs dynamic · access modes · reclaim policy · CSI drivers · namespace vs cluster access · Deployment vs StatefulSet | How pods get a real disk, and who does what |
+| **Part 1: Concepts** | ConfigMaps and Secrets as volumes · the storage team · PV, PVC, StorageClass · static vs dynamic · access modes · reclaim policy · CSI drivers · namespace vs cluster access · Deployment vs StatefulSet | How pods get a real disk, and who does what |
 | **Part 2: Lab** | Connect → IAM permission → EBS CSI driver → EBS static → EBS dynamic → EFS CSI driver → EFS static (shared by 2 pods) → clean up | Attach EBS and EFS storage to pods on EKS |
 
 **Before this:** [Day 54: probes, ConfigMap files, volumes, DaemonSet](../day-54-probes-configmap-files-volumes-daemonset/README.md) (probes, emptyDir, hostPath and EBS vs EFS vs S3 are explained there).
@@ -16,7 +16,7 @@
 ## Table of Contents
 
 **Part 1: Concepts**
-1. [Secrets as volumes](#1-secrets-as-volumes)
+1. [ConfigMaps and Secrets as volumes (keeping config outside the image)](#1-configmaps-and-secrets-as-volumes-keeping-config-outside-the-image)
 2. [Who owns storage in a company](#2-who-owns-storage-in-a-company)
 3. [PV, PVC and StorageClass](#3-pv-pvc-and-storageclass)
 4. [Static vs dynamic provisioning](#4-static-vs-dynamic-provisioning)
@@ -48,12 +48,42 @@
 
 # Part 1: Concepts
 
-## 1. Secrets as volumes
+## 1. ConfigMaps and Secrets as volumes (keeping config outside the image)
 
-**Definition:** Like a ConfigMap (Day 54), a **Secret can be mounted as a volume**: each key becomes a **file** inside the container.
+**What is a ConfigMap?** A Kubernetes object that stores an app's **normal (non-secret) settings** as key-value pairs or whole files: `DB_HOST`, `LOG_LEVEL`, a full `nginx.conf`.
 
-- Useful for certificates, key files and password files that an app reads from disk.
-- Same pattern as always: **attach the volume to the pod** (`volumes`), **mount it into the container** (`volumeMounts`).
+**What is a Secret?** A Kubernetes object that stores **private data**: passwords, API keys, TLS certificates. It looks like a ConfigMap, but the values are base64-encoded, Kubernetes keeps it separate so access can be limited with RBAC, and mounted Secret files sit in **memory** on the node, not on disk.
+
+| | ConfigMap | Secret |
+|---|---|---|
+| Holds | Normal settings | Passwords, keys, certificates |
+| Example | `nginx.conf`, `LOG_LEVEL=info` | `DB_PASSWORD`, `tls.crt`, `tls.key` |
+| Stored as | Plain text | base64 (encoded, **not** encrypted by default) |
+| Who can read | Most of the team | Only people/apps allowed by RBAC |
+
+**The idea, "we keep the app's settings outside the image"** (called **externalized configuration**, one of the 12-Factor App rules):
+
+1. **The problem:** if we put files like `nginx.conf` or passwords **inside the Docker image**, every small change means **building a new image**. We'd also need a **different image for dev, test and prod**. And anyone who downloads the image can **see the passwords**.
+2. **The solution:** we store the settings in Kubernetes instead:
+   - normal settings (like `nginx.conf`) in a **ConfigMap**
+   - private things (passwords, TLS certificates) in a **Secret**
+3. **How the app gets them:** we attach the ConfigMap or Secret to the pod as a **volume** (`volumes`) and mount it into the container (`volumeMounts`). Kubernetes then puts them **inside the container as normal files**, for example at `/etc/nginx/nginx.conf`. The app just reads the file and doesn't know it came from Kubernetes.
+4. **What we get:**
+   - ✅ **One image for every environment**: only the ConfigMap changes between dev, test and prod.
+   - ✅ **Change settings without rebuilding**: edit the ConfigMap and restart the pod.
+   - ✅ **Passwords stay out of the image**: they're added only when the pod runs.
+
+```
+ Docker image (same everywhere)  +  ConfigMap / Secret (different per environment)
+        nginx app                         nginx.conf, password, certificate
+             └──────────── put together when the pod starts ────────────┘
+                                   ▼
+                  Running container reads /etc/nginx/nginx.conf
+```
+
+**Analogy:** the image is a **new phone**, the same model for everyone. The ConfigMap is your **settings** and the Secret is your **saved passwords**. You load them onto the phone when you start using it, so you don't buy a new phone to change a setting.
+
+**Example: a Secret mounted as files** (each key becomes one file; the ConfigMap version for `nginx.conf` is in [Day 54, Step 5](../day-54-probes-configmap-files-volumes-daemonset/README.md#step-5-nginxconf-from-a-configmap)):
 
 ```yaml
 spec:
@@ -62,7 +92,7 @@ spec:
       image: nginx:1.27
       volumeMounts:
         - name: db-secret
-          mountPath: /etc/secrets   # each key becomes a file here, e.g. /etc/secrets/password
+          mountPath: /etc/secrets   # each key becomes a file, e.g. /etc/secrets/password
           readOnly: true
   volumes:
     - name: db-secret
@@ -70,7 +100,13 @@ spec:
         secretName: db-secret
 ```
 
-> **One-liner:** A Secret mounted as a volume turns each key into a read-only file in the container, good for certificates and password files.
+| | Environment variable | Volume (file) ✅ |
+|---|---|---|
+| Good for | Small values: `DB_HOST`, `LOG_LEVEL` | Whole files: `nginx.conf`, certificates, key files |
+| Updates without a pod restart | ❌ No | ✅ Yes, within about a minute (not with `subPath`) |
+| Can leak in logs / `env` output | ⚠️ Yes, easily | Less likely |
+
+> **One-liner:** "Instead of putting config files and passwords inside the image, we keep them in a ConfigMap or Secret and mount them into the container as files. That way one image works everywhere, settings change without a rebuild, and passwords never sit inside the image."
 
 ## 2. Who owns storage in a company
 
@@ -765,7 +801,7 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 | Topic | One line |
 |---|---|
-| Secret as volume | Each key becomes a read-only file |
+| ConfigMap / Secret as volume | Settings and passwords live outside the image and appear as files at runtime; one image for every environment |
 | Storage team | Creates, backs up and secures disks; we raise a ticket |
 | PV / PVC / StorageClass | Disk / request / recipe that auto-creates disk + PV |
 | Static vs dynamic | Disk + PV by hand vs created on demand |
@@ -829,3 +865,6 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 14. **How do you mount a Secret as a file?**
     Add a `secret` volume with `secretName` in the pod and a `volumeMount` in the container; each key becomes a file under the mount path.
+
+15. **What are ConfigMaps and Secrets, and why mount them as volumes?**
+    A ConfigMap stores normal settings and a Secret stores passwords and certificates. Mounting them as volumes puts them inside the container as files at runtime, so one image works in every environment, config changes don't need a rebuild, and passwords never sit inside the image.

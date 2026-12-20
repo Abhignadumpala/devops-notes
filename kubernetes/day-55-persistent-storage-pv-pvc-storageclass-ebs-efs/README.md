@@ -19,6 +19,7 @@
 1. [ConfigMaps and Secrets as volumes (keeping config outside the image)](#1-configmaps-and-secrets-as-volumes-keeping-config-outside-the-image)
 2. [Who owns storage in a company](#2-who-owns-storage-in-a-company)
 3. [PV, PVC and StorageClass](#3-pv-pvc-and-storageclass)
+   - [3.1 StorageClass in detail](#31-storageclass-in-detail)
 4. [Static vs dynamic provisioning](#4-static-vs-dynamic-provisioning)
 5. [Access modes](#5-access-modes)
 6. [Reclaim policy](#6-reclaim-policy)
@@ -161,6 +162,56 @@ spec:
 The child (pod) never touches the money (disk) directly; it asks the mother (PVC), who gets it from the father (PV), who holds the wallet (disk). With **dynamic** provisioning, the mother just pays by UPI: the StorageClass creates the money (disk) when it's needed.
 
 > **One-liner:** The pod uses a PVC, the PVC binds to a PV, and the PV represents the real disk; a StorageClass creates the disk and PV automatically.
+
+### 3.1 StorageClass in detail
+
+**Definition:** A **StorageClass** is a Kubernetes object that describes a **type of storage** (for example "EBS gp3 disks") and **creates the disk automatically** when a pod asks for storage through a PVC. In simple words, it's a **recipe for making disks**.
+
+- Without a StorageClass, someone must **create the disk and the PV by hand** for every app (static provisioning, the ticket to the storage team).
+- With a StorageClass, the app team only writes a **PVC** that names it, and the **disk and PV are created automatically** (dynamic provisioning).
+- One cluster can have **several StorageClasses**, for example `ebs-gp3` (normal), `ebs-io2` (very fast, for databases) and `efs` (shared).
+
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: ebs-gp3
+provisioner: ebs.csi.aws.com              # WHO creates the disk (the EBS CSI driver)
+parameters:
+  type: gp3                               # WHAT kind of disk
+reclaimPolicy: Delete                     # what happens to the disk when the PVC is deleted
+volumeBindingMode: WaitForFirstConsumer   # WHEN to create it (after the pod is placed, in its AZ)
+allowVolumeExpansion: true                # can the disk be made bigger later
+```
+
+| Field | Simple meaning |
+|---|---|
+| `provisioner` | **Who** makes the disk: the EBS or EFS CSI driver |
+| `parameters` | **What kind** of disk: gp3, io2, encrypted… |
+| `reclaimPolicy` | Delete or keep the disk when the PVC is deleted |
+| `volumeBindingMode` | **When** to make the disk (`WaitForFirstConsumer` = in the pod's AZ) |
+| `allowVolumeExpansion` | Can the disk be grown later |
+
+```
+ App team writes PVC: "10Gi, storageClassName: ebs-gp3"
+            │
+            ▼
+ StorageClass ebs-gp3 (the recipe)
+            │ tells the EBS CSI driver
+            ▼
+ AWS creates a 10 GB gp3 EBS disk ──► Kubernetes creates a PV ──► PV binds to the PVC ──► Pod uses it ✅
+```
+
+**Analogy:** a StorageClass is like a **food delivery app menu**. The menu item ("medium pizza, thin crust") is the StorageClass, placing an order is the PVC, and the kitchen makes the pizza (disk + PV) on demand. No need to call the kitchen staff each time (no ticket to the storage team).
+
+| | Without a StorageClass (static) | With a StorageClass (dynamic) ✅ |
+|---|---|---|
+| Who creates the disk | Storage team / admin, by hand | Created automatically |
+| Who creates the PV | Admin, by hand | Created automatically |
+| Time | Hours or days (ticket, approvals) | Seconds |
+| Used in production | Rarely | **Most clusters** |
+
+> **One-liner:** A StorageClass is a recipe for storage: it names the provisioner (the EBS CSI driver), the disk type (gp3) and the reclaim policy, and when a PVC asks for it, Kubernetes creates the disk and PV automatically (dynamic provisioning).
 
 ## 4. Static vs dynamic provisioning
 
@@ -868,3 +919,6 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 15. **What are ConfigMaps and Secrets, and why mount them as volumes?**
     A ConfigMap stores normal settings and a Secret stores passwords and certificates. Mounting them as volumes puts them inside the container as files at runtime, so one image works in every environment, config changes don't need a rebuild, and passwords never sit inside the image.
+
+16. **What is a StorageClass? What fields does it have?**
+    A recipe for creating storage automatically. `provisioner` says which driver makes the disk (ebs.csi.aws.com), `parameters` the disk type (gp3), `reclaimPolicy` whether the disk is deleted with the PVC, `volumeBindingMode` when it's created (WaitForFirstConsumer = in the pod's AZ), and `allowVolumeExpansion` whether it can grow.

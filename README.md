@@ -65,6 +65,7 @@ Notes are grouped by topic. Each topic is a folder, with one subfolder per day.
 - [Day 53 - Sets (ReplicaSet, Deployment, DaemonSet, StatefulSet), Deployment & Rolling Update](kubernetes/day-53-sets-deployment-rolling-update/README.md)
 - [Day 54 - Health Checks (Probes), Config Files from ConfigMaps, Volumes (EBS vs EFS vs S3, emptyDir, hostPath) & DaemonSet](kubernetes/day-54-probes-configmap-files-volumes-daemonset/README.md)
 - [Day 55 - Persistent Storage: PV, PVC, StorageClass, EBS (Static & Dynamic) and EFS](kubernetes/day-55-persistent-storage-pv-pvc-storageclass-ebs-efs/README.md)
+- [Day 56 - StatefulSet, Headless Service, Vertical vs Horizontal Scaling & HPA](kubernetes/day-56-statefulset-headless-service-hpa/README.md)
 
 ### [AWS Networking](aws-networking/README.md)
 

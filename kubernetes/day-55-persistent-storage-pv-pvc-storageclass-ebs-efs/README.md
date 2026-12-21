@@ -20,6 +20,8 @@
 2. [Who owns storage in a company](#2-who-owns-storage-in-a-company)
 3. [PV, PVC and StorageClass](#3-pv-pvc-and-storageclass)
    - [3.1 StorageClass in detail](#31-storageclass-in-detail)
+   - [3.2 PV is a record of the disk, not the disk](#32-pv-is-a-record-of-the-disk-not-the-disk)
+   - [3.3 PVC size vs disk size (no slicing)](#33-pvc-size-vs-disk-size-no-slicing)
 4. [Static vs dynamic provisioning](#4-static-vs-dynamic-provisioning)
    - [4.1 Static provisioning](#41-static-provisioning-you-create-the-disk-yourself)
    - [4.2 Dynamic provisioning](#42-dynamic-provisioning-kubernetes-creates-the-disk-for-you)
@@ -145,7 +147,7 @@ spec:
 
 | Object | Simple meaning | Created by | Scope |
 |---|---|---|---|
-| **PersistentVolume (PV)** | The **disk itself**, as Kubernetes sees it ("physical representation" of the disk) | Admin (static) or StorageClass (dynamic) | Cluster |
+| **PersistentVolume (PV)** | Kubernetes' **record of the real disk** (it points to the disk by its volume ID) | Admin (static) or StorageClass (dynamic) | Cluster |
 | **PersistentVolumeClaim (PVC)** | A **request**: "I need 20 Gi, ReadWriteOnce" | App team, in the app's YAML | Namespace |
 | **StorageClass** | A **recipe** that **creates the disk and its PV automatically** | Admin, once | Cluster |
 
@@ -215,6 +217,53 @@ allowVolumeExpansion: true                # can the disk be made bigger later
 | Used in production | Rarely | **Most clusters** |
 
 > **One-liner:** A StorageClass is a recipe for storage: it names the provisioner (the EBS CSI driver), the disk type (gp3) and the reclaim policy, and when a PVC asks for it, Kubernetes creates the disk and PV automatically (dynamic provisioning).
+
+### 3.2 PV is a record of the disk, not the disk
+
+**Definition:** The **EBS volume** in AWS is the real, physical disk. The **PV** is a Kubernetes object that **represents** it: it holds the disk's ID (`volumeHandle`), size and AZ, so the cluster knows the disk exists.
+
+```
+ AWS (real world)              KUBERNETES (cluster's view)
+ ────────────────              ───────────────────────────
+ EBS disk vol-0abc… ◄──points──  PV  (volumeHandle: vol-0abc…)
+   (physical disk)                ▲
+                                  │ binds
+                                 PVC ◄── Pod
+```
+
+**Analogy:** the EBS disk is a **house**; the PV is its **property card** in the city records (address, size, location). The card is not the house.
+
+| You delete… | The real EBS disk… |
+|---|---|
+| A PV with `Retain` | **Stays** in AWS with its data (only the record is gone) |
+| A PVC whose PV has `Delete` | Is **deleted** by the driver too |
+| The EBS disk directly in AWS | Is gone; the PV still exists but mounts fail |
+
+> **One-liner:** A PV is the Kubernetes object that represents real storage such as an EBS volume; it points to the disk through `volumeHandle`.
+
+### 3.3 PVC size vs disk size (no slicing)
+
+**Question:** I have a 30 GB EBS disk and a PVC asks for 10Gi. Does the PV give only 10Gi of it?
+
+**No.** Kubernetes **never cuts a disk into pieces**.
+
+- A PVC binds to **one whole PV** (1:1). It picks a PV whose size is **at least** what it asks for (10Gi ≤ 30Gi ✅).
+- The pod gets the **full 30 GB**, because the whole disk is formatted and mounted. The `10Gi` in the PVC is only used to **find a matching PV**.
+- The other 20 GB **can't be given to another PVC**. That PV is taken, so the space is wasted.
+
+```
+ PVC asks 10Gi ──binds──► PV (30Gi) ──► EBS 30 GB
+                                         ████████████████████  pod sees all 30 GB
+                                         no other PVC can use the rest
+```
+
+| Case | Result |
+|---|---|
+| Static: PVC 10Gi, PV 30Gi | Binds; pod gets **30 GB**; 20 GB "wasted" |
+| Static: PVC 40Gi, PV 30Gi | **No bind**, PVC stays `Pending` (PV too small) |
+| Dynamic: PVC 10Gi | Driver creates **exactly 10 GB**, no waste ✅ |
+
+> **One-liner:** One PVC binds to one whole PV; the PVC size is a minimum used for matching, not a slice. Dynamic provisioning creates a disk of exactly the size asked, so nothing is wasted.
 
 ## 4. Static vs dynamic provisioning
 
@@ -1010,3 +1059,9 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 18. **Two pods on one node use an EBS PVC. You scale to 5 pods. What happens?**
     Pods placed on the same node can mount it, because ReadWriteOnce means one node. Pods placed on other nodes stay in `ContainerCreating` with a Multi-Attach error. For shared files across nodes use EFS (RWX); for databases use a StatefulSet with one EBS volume per pod.
+
+19. **Is a PV the disk itself?**
+    No. The EBS volume is the real disk; the PV is the Kubernetes object that represents it and points to it with `volumeHandle`. Deleting a Retain PV leaves the disk and data in AWS.
+
+20. **A PV is 30Gi and a PVC asks for 10Gi. What happens?**
+    They bind (the PV is big enough) and the pod gets the whole 30 GB. A PV is never split, so the extra 20 GB can't be used by another PVC. Dynamic provisioning avoids this by creating exactly 10Gi.

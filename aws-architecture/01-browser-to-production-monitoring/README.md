@@ -36,6 +36,10 @@ Example used everywhere in these notes: an online shop at `shop.example.com`. A 
 
 **Definition:** A production architecture is the set of services a request passes through, from the user's browser to the data, plus the tools that build, ship and watch the app. AWS splits it into **layers**, and each layer has a few service choices.
 
+![The layers of an AWS production architecture](images/01-big-picture.png)
+
+To see how one request moves through these layers, see the full flow picture in [section 20](#20-one-order-end-to-end).
+
 ```
  LAYER            SERVICES
  ─────            ────────
@@ -421,6 +425,8 @@ Kubernetes view of the same choice: [Day 54, EBS vs EFS vs S3](../../kubernetes/
 
 ### The problem: should the user wait?
 
+![Async work: SQS fan-out with DLQ, EventBridge rules, Step Functions workflow](images/03-async.png)
+
 After an order is saved, the backend must also **send an email, notify the warehouse and update inventory**. If the user waits for all of that, they stare at a loading screen, and if the email service is down, the order fails. **Of course not.**
 
 ### SQS: a queue for background work
@@ -493,6 +499,8 @@ Common pattern: **SNS → one SQS queue per service**, so each service gets a co
 
 ### Bedrock: use ready-made models
 
+![AI layer: the app checks auth and runs tools; Bedrock only suggests](images/06-ai-layer.png)
+
 **Definition:** **Amazon Bedrock** gives API access to **foundation models** (for example, Claude) without running any ML servers. Use case: a support chat where users type "Where is my order?" or "Change my address."
 
 ```
@@ -527,6 +535,8 @@ The whole AI layer is **optional**; most apps don't need it.
 
 ### The old way
 
+![CI/CD pipeline from git push to ECS/EKS, and Terraform for infrastructure](images/04-cicd-iac.png)
+
 A developer pushes code, **builds the Docker image by hand**, and **restarts containers on each server one by one**. It's slow and error-prone: one server gets forgotten and keeps running **old code**.
 
 ### The CI/CD way
@@ -552,6 +562,8 @@ A developer pushes code, **builds the Docker image by hand**, and **restarts con
 ---
 
 ## 18. Infrastructure as Code: Terraform / CloudFormation
+
+Picture: part B of the diagram in [section 17](#17-cicd-from-git-push-to-running-containers).
 
 ### The problem
 
@@ -581,6 +593,8 @@ Someone created the VPC, security groups and database **by clicking in the conso
 ## 19. Monitoring: CloudWatch, X-Ray, CloudTrail, Config
 
 ### The problem
+
+![CloudWatch alarms, X-Ray trace, CloudTrail and Config](images/05-monitoring.png)
 
 The target is 300 ms, but an order actually takes **5 seconds**. The order service calls the database, a queue and a payment API. **Where is the slowdown?**
 
@@ -625,6 +639,8 @@ The target is 300 ms, but an order actually takes **5 seconds**. The order servi
 ## 20. One order, end to end
 
 A user in India buys shoes:
+
+![One request end to end: Route 53, CloudFront, ALB, Fargate, cache, DB, SQS, worker](images/02-request-flow.png)
 
 1. **Route 53:** `shop.example.com` resolves to CloudFront.
 2. **CloudFront + WAF + ACM:** the nearby edge serves the page over HTTPS from cache; WAF has already dropped bots and SQL injection.

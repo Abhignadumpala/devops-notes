@@ -24,6 +24,7 @@
    - [4.1 Static provisioning](#41-static-provisioning-you-create-the-disk-yourself)
    - [4.2 Dynamic provisioning](#42-dynamic-provisioning-kubernetes-creates-the-disk-for-you)
 5. [Access modes](#5-access-modes)
+   - [5.1 Can many pods share one EBS volume?](#51-can-many-pods-share-one-ebs-volume)
 6. [Reclaim policy](#6-reclaim-policy)
 7. [CSI drivers and IAM permission](#7-csi-drivers-and-iam-permission)
 8. [EBS is tied to one AZ](#8-ebs-is-tied-to-one-az)
@@ -294,6 +295,33 @@ allowVolumeExpansion: true                # can the disk be made bigger later
 | **ReadWriteOncePod** | RWOP | Only **one pod** in the whole cluster can read-write | ✅ | ❌ |
 
 > **One-liner:** EBS supports ReadWriteOnce (one node at a time); for ReadWriteMany across nodes we use EFS.
+
+### 5.1 Can many pods share one EBS volume?
+
+**Short answer:** Yes, but **only pods on the same node**. EBS attaches to a **node**, not to a pod.
+
+- **Pods on the node the disk is attached to:** they can all mount the same PVC ✅.
+- **When you scale up:** the scheduler places new pods by free CPU and memory, **not** by where the disk is. Pods that land on another node get stuck in `ContainerCreating` with a **Multi-Attach error** ❌.
+- **Another node in a different AZ:** the disk can never attach there (EBS = one AZ).
+
+```
+   Node A (us-east-1a)              Node B (us-east-1b)
+ ┌─────────────────────┐         ┌─────────────────────┐
+ │ Pod 1 ✅  Pod 2 ✅  │         │ Pod 4 ❌  Pod 5 ❌  │
+ │ Pod 3 ✅            │         │ Multi-Attach error  │
+ │       EBS           │         │                     │
+ └─────────────────────┘         └─────────────────────┘
+```
+
+⚠️ Even on one node, many pods writing the **same files** at once can corrupt data (for example, a database).
+
+| Need | Use |
+|---|---|
+| Many pods on many nodes share files | **EFS** (RWX) |
+| Each pod needs its own disk (databases) | **StatefulSet** (one EBS per pod) |
+| App doesn't need a disk | No volume; store data in a DB or S3 |
+
+> **One-liner:** ReadWriteOnce means one node, not one pod. Pods on that node can share the EBS volume, but scaled pods on other nodes fail with Multi-Attach, so for shared storage we use EFS and for databases a StatefulSet.
 
 ## 6. Reclaim policy
 
@@ -979,3 +1007,6 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 17. **Walk me through what happens when you apply a PVC with an EBS StorageClass.**
     The PVC stays `Pending` until a pod uses it (`WaitForFirstConsumer`). The scheduler places the pod on a node, the EBS CSI driver creates a gp3 disk in that node's AZ, creates a PV for it, binds the PVC to the PV and attaches the disk to the node. Then the kubelet mounts it into the pod.
+
+18. **Two pods on one node use an EBS PVC. You scale to 5 pods. What happens?**
+    Pods placed on the same node can mount it, because ReadWriteOnce means one node. Pods placed on other nodes stay in `ContainerCreating` with a Multi-Attach error. For shared files across nodes use EFS (RWX); for databases use a StatefulSet with one EBS volume per pod.

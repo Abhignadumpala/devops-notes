@@ -21,6 +21,8 @@
 3. [PV, PVC and StorageClass](#3-pv-pvc-and-storageclass)
    - [3.1 StorageClass in detail](#31-storageclass-in-detail)
 4. [Static vs dynamic provisioning](#4-static-vs-dynamic-provisioning)
+   - [4.1 Static provisioning](#41-static-provisioning-you-create-the-disk-yourself)
+   - [4.2 Dynamic provisioning](#42-dynamic-provisioning-kubernetes-creates-the-disk-for-you)
 5. [Access modes](#5-access-modes)
 6. [Reclaim policy](#6-reclaim-policy)
 7. [CSI drivers and IAM permission](#7-csi-drivers-and-iam-permission)
@@ -215,20 +217,70 @@ allowVolumeExpansion: true                # can the disk be made bigger later
 
 ## 4. Static vs dynamic provisioning
 
+**Provisioning** = getting a disk ready for a pod to use. Kubernetes can do it in two ways: **static** (you create the disk yourself) or **dynamic** (Kubernetes creates it for you).
+
+### 4.1 Static provisioning: you create the disk yourself
+
+**Definition:** The admin creates the real disk and the PV **by hand, before** anyone asks for storage. The PVC then binds to that ready PV.
+
+- **You** create the EBS volume in AWS and copy its volume ID (`vol-0abc…`).
+- **You** write a **PV** with that ID (`volumeHandle`) and the disk's AZ (`nodeAffinity`).
+- **You** write a **PVC** that asks for it. Kubernetes binds them, and the pod uses the PVC.
+
+```
+ YOU                            KUBERNETES
+ ───                            ──────────
+ 1. Create EBS disk in AWS ──┐
+ 2. Write PV (vol-0abc…) ────┼──►  PV exists, Available
+ 3. Write PVC  ──────────────┘      PVC ──binds──► PV
+ 4. Write Pod (uses PVC)            Pod ──mounts──► disk
+```
+
+### 4.2 Dynamic provisioning: Kubernetes creates the disk for you
+
+**Definition:** You write only a **StorageClass** and a **PVC**. When the PVC asks for storage, the **EBS CSI driver** creates the real EBS disk **and** the PV on its own.
+
+- **StorageClass** = the recipe: which driver (`ebs.csi.aws.com`) and which disk type (`gp3`).
+- **PVC** = the order: "I need 10Gi, use StorageClass `ebs-gp3`."
+- **Pod** uses the PVC. The driver calls AWS, creates the disk, creates the PV, binds it and attaches the disk to the node.
+
+```
+ YOU                       KUBERNETES + EBS CSI DRIVER
+ ───                       ───────────────────────────
+ 1. Write StorageClass ──►  recipe saved
+ 2. Write PVC (10Gi) ────►  PVC = Pending (waits for a pod)
+ 3. Write Pod (uses PVC) ►  Scheduler puts pod on a node in us-east-1a
+                            Driver ──► AWS: "create 10Gi gp3 in us-east-1a"
+                            AWS creates vol-0xyz…
+                            Driver creates the PV (pvc-…) automatically
+                            PVC ──binds──► PV ──attach──► node
+                            Pod Running, disk mounted ✅
+```
+
+**Why does the PVC wait for the pod?** The StorageClass has `volumeBindingMode: WaitForFirstConsumer`. EBS works in **one AZ only**, so the driver waits until it knows which node (and AZ) the pod runs on, then creates the disk **in that AZ**. Without it, the disk could be made in `us-east-1a` while the pod lands in `us-east-1b`, and the pod would never start.
+
+### 4.3 Analogy: a hotel
+
+- **Static:** the hotel builds 10 rooms in advance. Guests pick from what exists. No fitting room means the guest waits.
+- **Dynamic:** the guest says "I need a room for 2," and the hotel builds exactly that room on the spot, in the building where the guest is.
+
+### 4.4 Static vs dynamic
+
 | | Static | Dynamic ✅ |
 |---|---|---|
-| Who creates the disk | Storage team / admin, **first** | **StorageClass**, automatically |
-| Who creates the PV | Admin, by hand (with the volume ID) | StorageClass, automatically |
-| App team writes | PVC (pointing to that PV) | PVC (naming the StorageClass) |
-| Speed | Slow (ticket, approvals) | Instant |
-| Used | Existing disks, strict companies | **Most production clusters** |
+| Who creates the EBS disk | Storage team / admin, **first**, by hand | EBS CSI driver, automatically |
+| Who creates the PV | Admin, by hand (YAML with `volumeHandle`) | Driver, automatically (`pvc-…`) |
+| What you write | PV + PVC + Pod | StorageClass + PVC + Pod |
+| Disk AZ | You must match it (`nodeAffinity`) | Picked for you (`WaitForFirstConsumer`) |
+| Speed | Slow (ticket, approvals) | Instant, self-service |
+| Used for | Reusing an existing disk with data, strict companies | New apps, **most production clusters** |
 
 ```
  STATIC:   disk (vol-…) ─► PV (by hand) ◄─binds─ PVC ◄─ Pod
  DYNAMIC:  StorageClass ─creates─► disk + PV ◄─binds─ PVC ◄─ Pod
 ```
 
-> **One-liner:** Static = the disk and PV are created first by hand; dynamic = the PVC names a StorageClass, which creates the disk and PV on demand.
+> **One-liner:** In static provisioning, an admin creates the disk and the PV by hand and the PVC binds to it. In dynamic provisioning, we create only a StorageClass and a PVC, and the CSI driver creates the disk and PV automatically when a pod needs it. In production we mostly use dynamic with `WaitForFirstConsumer`, so the EBS disk is created in the same AZ as the pod.
 
 ## 5. Access modes
 
@@ -534,7 +586,9 @@ kubectl exec ebs-static-pod -- cat /usr/share/nginx/html/index.html
 
 ## Step 5: EBS dynamic provisioning
 
-Create a StorageClass, a PVC and a pod; the disk is created for you:
+Create a StorageClass, a PVC and a pod; the disk and PV are created for you (how it works: [section 4.2](#42-dynamic-provisioning-kubernetes-creates-the-disk-for-you)).
+
+Open a new file for the three objects:
 
 ```bash
 vim ebs-dynamic.yaml
@@ -922,3 +976,6 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 16. **What is a StorageClass? What fields does it have?**
     A recipe for creating storage automatically. `provisioner` says which driver makes the disk (ebs.csi.aws.com), `parameters` the disk type (gp3), `reclaimPolicy` whether the disk is deleted with the PVC, `volumeBindingMode` when it's created (WaitForFirstConsumer = in the pod's AZ), and `allowVolumeExpansion` whether it can grow.
+
+17. **Walk me through what happens when you apply a PVC with an EBS StorageClass.**
+    The PVC stays `Pending` until a pod uses it (`WaitForFirstConsumer`). The scheduler places the pod on a node, the EBS CSI driver creates a gp3 disk in that node's AZ, creates a PV for it, binds the PVC to the PV and attaches the disk to the node. Then the kubelet mounts it into the pod.

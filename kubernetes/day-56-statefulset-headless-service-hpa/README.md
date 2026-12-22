@@ -113,6 +113,46 @@ Full steps: [Day 55 lab](../day-55-persistent-storage-pv-pvc-storageclass-ebs-ef
 
 **Definition:** A **headless Service** is a Service with **`clusterIP: None`**. It has no virtual IP; DNS returns the **real IPs of the pods** instead, and gives each StatefulSet pod its own DNS name.
 
+**Why is it called "headless"?** A normal Service has a **"head"**: one front door (the ClusterIP) that stands in front of all the pods and spreads traffic across them. Remove that front door and the Service is **headless**: there's no single IP and no load balancing, so clients go straight to the pods.
+
+```
+ NORMAL SERVICE (has a head)              HEADLESS SERVICE (no head)
+
+     [ ClusterIP 10.100.5.20 ]  ← head        (no front door)
+       /        |           pod-1      pod-2     pod-3            mysql-0   mysql-1   mysql-2
+                                            ▲         ▲         ▲
+                                  each pod reached directly by its own DNS name
+```
+
+It is still a **real Service object**; only the IP is missing:
+
+| | Normal Service | Headless Service |
+|---|---|---|
+| Name | ✅ | ✅ |
+| Selector (picks pods by label) | ✅ | ✅ |
+| Keeps a list of ready pod IPs | ✅ | ✅ |
+| DNS name | ✅ returns the ClusterIP | ✅ returns the **pod IPs** |
+| Per-pod DNS names (`mysql-0.mysql-headless`) | ❌ | ✅ (with a StatefulSet) |
+| ClusterIP | ✅ | ❌ `None` |
+| kube-proxy load balancing | ✅ | ❌ |
+
+One line in the YAML makes a Service headless:
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-headless
+spec:
+  clusterIP: None        # ← this line makes it headless
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+```
+
+> **One-liner:** A headless Service is a normal Service minus the ClusterIP. It has no front-door IP and no load balancing; it acts as a DNS helper that returns the pods' own IPs and gives each StatefulSet pod a fixed name.
+
 - **The problem:** a DB pod that gets a write must send the change to its **peers**, so it needs their IPs. A normal Service puts the pods behind **one ClusterIP**: ask DNS for the Service and you get the Service's IP, not the pods'.
 - **The fix:** with `clusterIP: None`, DNS returns **all pod IPs**, and each pod gets a stable name: **`<pod>.<service>.<namespace>.svc.cluster.local`**, e.g. `mysql-1.mysql-headless.default.svc.cluster.local`.
 - A StatefulSet **must** name its headless Service in `serviceName`.
@@ -861,3 +901,6 @@ eksctl delete cluster --config-file=eksctl.yaml
 
 18. **Why can't a StatefulSet database just use a normal ClusterIP Service?**
     A ClusterIP sends each connection to a random pod, but writes must reach the primary (`mysql-0`) and replicas must find specific peers. Many setups use both: headless for writes and replication, ClusterIP for load-balanced reads.
+
+19. **Why is it called a "headless" Service? Does it have no IP?**
+    The ClusterIP is the Service's "head": one front-door IP with load balancing. A headless Service (`clusterIP: None`) has no such IP, so DNS returns the pods' own IPs instead. It still has a name, a selector and a list of ready pods.
